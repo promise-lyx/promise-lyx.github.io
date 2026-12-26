@@ -1,146 +1,459 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#667eea">
-    <title>Operit Web 工作空间</title>
-    <meta name="description" content="这是一个基于 Operit Web 工作空间创建的静态个人站点，托管于 GitHub Pages。">
-    <meta name="author" content="Operit">
-    <meta name="robots" content="index, follow">
-    <!-- Open Graph / 社交分享 -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Operit Web 工作空间">
-    <meta property="og:description" content="这是一个基于 Operit Web 工作空间创建的静态个人站点，托管于 GitHub Pages。">
-    <meta property="og:locale" content="zh_CN">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Operit Web 工作空间">
-    <meta name="twitter:description" content="这是一个基于 Operit Web 工作空间创建的静态个人站点，托管于 GitHub Pages。">
-    <!-- 相对路径 favicon，避免 / 开头的绝对路径在子路径部署下 404 -->
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>promise</title>
+<meta name="description" content="promise — 个人主页">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light only">
+<meta property="og:title" content="promise">
+<meta property="og:description" content="promise — 个人主页">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ffffff'/%3E%3Ctext x='31' y='47' text-anchor='middle' font-family='Georgia,serif' font-size='46' font-style='italic' fill='%23111111'%3Ep%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+@font-face{
+  font-family:'HandScript';
+  src:url(data:font/woff2;base64,d09GMgABAAAAAAjoABAAAAAADigAAAiQAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGxAcRAZgAFQIAgmCcxEQCo80jQ8BNgIkAyQLFAAEIAWEAAcgDAQb3QtRlGxSDOBnQU4WzZtUqTQoe9qQ9xZ3wYLwd74UOW+fCzlCktnp3816ScCjBc+ml+AVMaTqrFExncKdw4oLXWXPxP/WjeD5Q733s7dFYAtFo5tiSQdu7TasQEFKnP4H2OZ8NJfN9qoSWyJ4QMco3EvWOYtIm+7D5Vra5EssCZ2psTUml1L29gmSR3AlUgj6q2prFADLzgvTCltVI2x1iqqak7V7AQyxLWRs0VZUIM7X816f2HEAAoAECif6bHcHCwedGkf6gAgPAOB/IrJp7BnhjeDrwtOpCAUbf9yMJBe0Ch+Af5MXAMv2IdA/OCbwrcEvWOCcA+LCnJUjF2RrNVwYfPg+kLl56X618FmAB1i8eEAc5ILQWcOTnUGJwPXprTr1GjB8lbO639AvmM02WG9evOxfC0IDAMKLAiAur59H0IqXAfT0NQB25gKIQca1NCIAUDjLOjrtftTw2OBw0hbK/QTSujDXzzHmVtbrnax3irnf4sVItqOxxd9r1LXmIa3el1GsH6rqOz8Tq+s5/zUnfTmt1elMjQgADyuvl51gcLFdKHldmsLjQckPL8IDOaby+op6/+9btP+a3UlzHOvwpx6QJKU4p3PSImCr5YHZTjVvKrQJQtUoQhJVLq5pHJxexhLWc/7fnhxlZl/+sgXg7WeXCBRkOwKAKjlGB+9wPxgWbui0kaVsWZ10sNojBqU4vMisDjvDDCMayZuWaYJ4eq25QLFGg04gAPg3kG4gynkA4cZj+mj5wywkGYYuv0tMUKXSyiS87jBL+4jIzY3G/AAzuHl9+Psn3qstjTwkS+jchuNucOMWfnawmTyNPBbKG7KpwC3/5m5R3g7yKK1B2uc3y994nm+0ogiVngYPbPws7WsSsgtd3CcK4xambm/m6j2SMLkwd8PWz1vJJldPVqHCdvV5BhhiHdnR9NV2OTCxycXT46rJ97JeGrGc5yIViTwkpCUCAeUlD8Vbh2wmHeV1II92QyVnu24pv2/tWGhMEJkyuVUxwMNP1g0TixgkfbTPnG7YZ++CKFUjqnegHd1qQmEyGbK5cumOlzlFNj9tc4LFaVaO8bmvRDH63uRxsKjPlKrhZ2653T4vNbtGMdm9X934rMzFfS6eaNDFBsuAAO0tnkGhcDBD+/q5/JspWc8g9OWsapYgj8ZimJ7v+59xrD2QYCHJ/+eJE62bhvCaTwl5WpCGT5Jus4iU0+yXE7yCVK4TMfL1JplM1CcKGyqUKieZgKGSXm9yZqZdrQZfkPa127APuO1mP21qGyg5r+wLmGceiURAeXkiUd/rdbYhkQk7POglk032gNOHg1s05GbZReQ7Ws8F3bG7dUkYsOPGBvLpfj5fr/cTolYl8mg8nm/uFtOEUyldW9VDPB605/halApHZPlNfbwiHG+NBmlfOT7f4zZRqPEn0pjPLDfa3uIcXXRMWWROUdyS0kKtlMrD+UqZfeOezW2Q1RWbUc60xsWpa65m682qd2Mr2BA6D7PF2SMumbPi6eA/5fSSuSNMUDtAv1smuyl8G9nXL2MyGfby3+7Fq6gVjJ0iEglBkaCSt9icIM9GiqgF5zPzslouF2ilZB4uSTynz4lwJNp/tHH6CJvxqrK2cxq343h8IHH/gGwAXV+OrI91Rpfx3v1Dq3WM+BeQ+rAo6WVjvikv878jhWZGF3hxp1InLohTpHx1Wq3V/vaSas1gIS2l8nGhKWnInB2f96jAFBLeh0htxhhxpUrzyqd+RG1Pqkvt/4XozEtBtXsZgqKztAyqVaLSk/1vQu1RVZF1cMEOOXOKQeAcZCmvO1jktA1GOvS1hWlSKpEQmsO7KlrMqv/JSblTtNaNXo3+8ppWm8ISVcJueaYyNjti6ZtvEhREUNl3755dTDNyyfWJbEphfPKJosG8lMS8CPp+nqIugx0qR4U611vcNWOqBGuhRENJ2IcfF6l+eSTbnP9/sUFOj19ZTAhigKm/OMdznZfWEF9SmdE6VxgmpZJwkWlz3ohryXhqQUIzW/lr8kIKrpdg3iDBJj/CJyEAZWIA9LrufmV8Ma5hxtVlMYZ/+3egdHtCTXz7Lmh33kg+ZD6LW1VUkkS9sVBTZqsJ+av4Qacwa0YPbOMvg6gkXGge0zShhTRE1JBENRnXFlEUts+gmxuXF7/WE91b+kfiF8xpO5U0XxvERVWyyxTn0I/4n4K3Lalv7hkFGzT4CClIGLzgo2IupqiokLsTctU711rlFCCW8ymqipEqjSHzNy0eVpSUVRpbB/JHkqBEXJLUkd5W4mzISDU8+JcujIqVNUXIYAbnavKFAmMZgqz4GVeBdYMu4f4HHUHF43xl0mp14USbi+ICGtVBhnTldUTU6fP72VCuqDNbwk9xxRVXprVUbAiizLjIdERnj87PcpQmLmGTbUORCfUSoo0gj0CBcjuqRtLdqOa6530wnFwK1xapHWwod/BzTU4oxm2XEyQfQ7NVWaK4jFDtGYGBxVpIAa1+brruD5SUYeRc/psKrmduaQuuw/XW+0YgjNB+3M2jlZ+7iPTbIrFoKP6ZpHz9D6lTT9Y/fB9LFw4CAMR3Nb13MFbsfqL4CZoFQESuxHELuAIscYIsxwBdeok8ffe0OPU+fRIBInYLBuHOulrBUzk4RBKFQWfFBnSrF0J8WTEw9b2aIPLohOEh70Tkhm4lz6+TTxsdnxUwxLNs+g2YNKRTuw4jWBbNQvJMrGgx3spqMolWT9WoT3yFIq3Qz2Q6DevpwXiO3d5gX5ADyGFxBN3Xq/EKm3Mcl6OMQ7UCIbbVjb6Yvc0ZC5ER+sFOQfhS4zov6KgylVoNx+OGjGnVApPLrHUEq5QJtIrSqVqBZkNW7rOR/hGO6ms3Oq91h+Yx17F7KhZrZWodsZYlDAP7a0hjMFrOG71WBA8HQnT39DW5aACAMAAA) format('woff2');
+  font-weight:400;
+  font-style:normal;
+  font-display:block;
+}
+:root{
+  --ink:#111;
+  --muted:#71716f;
+  --dur:2400ms;
+  --mark-size:clamp(72px,23vw,190px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+  min-height:100vh;
+  min-height:100dvh;
+}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-        html {
-            -webkit-text-size-adjust: 100%;
-        }
+/* ---------- 主页面：全白 ---------- */
+.page{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  transition:opacity .5s ease;
+}
+.js .page{opacity:0}
+.js body.is-ready .page{opacity:1}
+.mark{
+  margin:0;
+  font-family:'HandScript','Segoe Script','Brush Script MT',cursive;
+  font-size:var(--mark-size);
+  line-height:1;
+  white-space:nowrap;
+  color:var(--ink);
+  transform:translateY(-.2em);
+  user-select:none;
+  -webkit-user-select:none;
+}
 
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+/* ---------- 开屏：白底 + 笔写出 promise ---------- */
+.splash{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:#fff;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  transition:opacity .5s ease;
+}
+.js .splash{display:flex}
+.splash.snap{transition:none}
+.splash.is-out{opacity:0;pointer-events:none}
+.js .splash.is-gone{display:none}
 
-        .container {
-            background: white;
-            max-width: 800px;
-            width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 40px;
-            text-align: center;
-        }
+.word{
+  display:inline-block;
+  position:relative;
+  font-family:'HandScript','Segoe Script','Brush Script MT',cursive;
+  font-size:var(--mark-size);
+  line-height:1;
+  white-space:nowrap;
+  color:var(--ink);
+  transform:translateY(-.2em);
+  user-select:none;
+  -webkit-user-select:none;
+}
+.ink{
+  display:block;
+  padding:.12em;
+  margin:-.12em;
+  clip-path:polygon(0 0,0 0,0 100%,0 100%);
+  will-change:clip-path;
+}
+.splash.is-writing .ink{animation:write var(--dur) linear .35s both}
+@keyframes write{
+  0.0%{clip-path:polygon(0 0,0.78% 0,0.78% 100%,0 100%)}
+  3.8%{clip-path:polygon(0 0,3.84% 0,3.84% 100%,0 100%)}
+  7.6%{clip-path:polygon(0 0,8.14% 0,8.14% 100%,0 100%)}
+  11.4%{clip-path:polygon(0 0,12.45% 0,12.45% 100%,0 100%)}
+  15.1%{clip-path:polygon(0 0,15.51% 0,15.51% 100%,0 100%)}
+  18.4%{clip-path:polygon(0 0,18.14% 0,18.14% 100%,0 100%)}
+  21.7%{clip-path:polygon(0 0,21.84% 0,21.84% 100%,0 100%)}
+  24.9%{clip-path:polygon(0 0,25.53% 0,25.53% 100%,0 100%)}
+  28.2%{clip-path:polygon(0 0,28.16% 0,28.16% 100%,0 100%)}
+  31.5%{clip-path:polygon(0 0,30.90% 0,30.90% 100%,0 100%)}
+  34.9%{clip-path:polygon(0 0,34.76% 0,34.76% 100%,0 100%)}
+  38.3%{clip-path:polygon(0 0,38.61% 0,38.61% 100%,0 100%)}
+  41.7%{clip-path:polygon(0 0,41.35% 0,41.35% 100%,0 100%)}
+  48.6%{clip-path:polygon(0 0,46.89% 0,46.89% 100%,0 100%)}
+  55.4%{clip-path:polygon(0 0,54.68% 0,54.68% 100%,0 100%)}
+  62.3%{clip-path:polygon(0 0,62.48% 0,62.48% 100%,0 100%)}
+  69.1%{clip-path:polygon(0 0,68.02% 0,68.02% 100%,0 100%)}
+  71.4%{clip-path:polygon(0 0,69.84% 0,69.84% 100%,0 100%)}
+  73.6%{clip-path:polygon(0 0,72.40% 0,72.40% 100%,0 100%)}
+  75.9%{clip-path:polygon(0 0,74.96% 0,74.96% 100%,0 100%)}
+  78.1%{clip-path:polygon(0 0,76.78% 0,76.78% 100%,0 100%)}
+  80.9%{clip-path:polygon(0 0,78.98% 0,78.98% 100%,0 100%)}
+  83.6%{clip-path:polygon(0 0,82.08% 0,82.08% 100%,0 100%)}
+  86.3%{clip-path:polygon(0 0,85.17% 0,85.17% 100%,0 100%)}
+  89.0%{clip-path:polygon(0 0,87.38% 0,87.38% 100%,0 100%)}
+  91.8%{clip-path:polygon(0 0,89.59% 0,89.59% 100%,0 100%)}
+  94.5%{clip-path:polygon(0 0,92.70% 0,92.70% 100%,0 100%)}
+  97.3%{clip-path:polygon(0 0,95.82% 0,95.82% 100%,0 100%)}
+  100.0%{clip-path:polygon(0 0,98.03% 0,98.03% 100%,0 100%)}
+}
 
-        h1 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 2.5rem;
-            line-height: 1.25;
-        }
+.nibmove{
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  opacity:0;
+  pointer-events:none;
+}
+.splash.is-writing .nibmove{animation:nibmove var(--dur) linear .35s both,nibfade var(--dur) linear .35s both}
+.nibbob{position:absolute;left:0;top:0;display:block}
+.splash.is-writing .nibbob{animation:bob .24s ease-in-out .35s infinite alternate}
+.nib{
+  position:absolute;
+  left:-.0781em;
+  top:-.4219em;
+  width:.5em;
+  height:.5em;
+  display:block;
+  overflow:visible;
+  filter:drop-shadow(0 .03em .05em rgba(0,0,0,.18));
+}
+@keyframes nibmove{
+  0.0%{transform:translate(-0.178em,0.279em)}
+  3.8%{transform:translate(-0.099em,0.279em)}
+  7.6%{transform:translate(0.011em,0.279em)}
+  11.4%{transform:translate(0.122em,0.279em)}
+  15.1%{transform:translate(0.201em,0.279em)}
+  18.4%{transform:translate(0.268em,0.279em)}
+  21.7%{transform:translate(0.363em,0.279em)}
+  24.9%{transform:translate(0.458em,0.279em)}
+  28.2%{transform:translate(0.526em,0.279em)}
+  31.5%{transform:translate(0.596em,0.279em)}
+  34.9%{transform:translate(0.695em,0.279em)}
+  38.3%{transform:translate(0.794em,0.279em)}
+  41.7%{transform:translate(0.865em,0.279em)}
+  48.6%{transform:translate(1.007em,0.279em)}
+  55.4%{transform:translate(1.208em,0.279em)}
+  62.3%{transform:translate(1.408em,0.279em)}
+  69.1%{transform:translate(1.550em,0.279em)}
+  71.4%{transform:translate(1.597em,0.279em)}
+  73.6%{transform:translate(1.663em,0.279em)}
+  75.9%{transform:translate(1.729em,0.279em)}
+  78.1%{transform:translate(1.776em,0.279em)}
+  80.9%{transform:translate(1.832em,0.279em)}
+  83.6%{transform:translate(1.912em,0.279em)}
+  86.3%{transform:translate(1.991em,0.279em)}
+  89.0%{transform:translate(2.048em,0.279em)}
+  91.8%{transform:translate(2.105em,0.279em)}
+  94.5%{transform:translate(2.185em,0.279em)}
+  97.3%{transform:translate(2.265em,0.279em)}
+  100.0%{transform:translate(2.322em,0.279em)}
+}
+@keyframes nibfade{0%{opacity:0}5%{opacity:1}86%{opacity:1}100%{opacity:0}}
+@keyframes bob{from{transform:translateY(-.012em)}to{transform:translateY(.018em)}}
 
-        p {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 1.1rem;
-        }
+/* ---------- 弹窗 ---------- */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.modal[hidden]{display:none}
+.scrim{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.30);
+  -webkit-backdrop-filter:blur(10px) saturate(120%);
+  backdrop-filter:blur(10px) saturate(120%);
+  opacity:0;
+  transition:opacity .45s ease;
+}
+.card{
+  position:relative;
+  width:min(360px,100%);
+  background:#fff;
+  border-radius:26px;
+  padding:32px 26px 24px;
+  text-align:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.20),0 4px 14px rgba(0,0,0,.08);
+  opacity:0;
+  transform:translateY(16px) scale(.94);
+  transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s ease;
+  will-change:transform,opacity;
+}
+.modal.is-open .scrim{opacity:1}
+.modal.is-open .card{opacity:1;transform:translateY(0) scale(1)}
+.card-mark{
+  margin:2px 0 8px;
+  font-family:'HandScript',cursive;
+  font-size:52px;
+  line-height:1;
+  color:var(--ink);
+  user-select:none;
+  -webkit-user-select:none;
+}
+.card-title{
+  margin:0 0 10px;
+  font-size:19px;
+  line-height:1.4;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+.card-text{
+  margin:0 0 22px;
+  font-size:14px;
+  line-height:1.7;
+  color:var(--muted);
+}
+.enter{
+  width:100%;
+  height:48px;
+  border:0;
+  border-radius:999px;
+  background:var(--ink);
+  color:#fff;
+  font-family:inherit;
+  font-size:15px;
+  letter-spacing:.12em;
+  cursor:pointer;
+  transition:transform .18s ease,background .18s ease;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.enter:hover{background:#000}
+.enter:active{transform:scale(.97)}
+.enter:focus-visible{outline:2px solid #111;outline-offset:3px}
+.close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#9a9a9a;
+  font-family:inherit;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.close:hover{background:#f3f3f3;color:#333}
+.close:focus-visible{outline:2px solid #111;outline-offset:2px}
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-top: 40px;
-        }
+/* ---------- 重播按钮 ---------- */
+.replay{
+  position:fixed;
+  right:18px;
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  z-index:20;
+  padding:8px 14px;
+  border:1px solid rgba(0,0,0,.14);
+  border-radius:999px;
+  background:#fff;
+  color:#999;
+  font-family:inherit;
+  font-size:12px;
+  letter-spacing:.04em;
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(6px);
+  pointer-events:none;
+  transition:opacity .45s ease .25s,transform .45s ease .25s,color .2s ease,border-color .2s ease;
+  -webkit-appearance:none;
+  appearance:none;
+}
+body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
+.replay:hover{color:#111;border-color:rgba(0,0,0,.32)}
+.replay:focus-visible{outline:2px solid #111;outline-offset:3px}
 
-        .feature {
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            transition: transform 0.3s ease;
-        }
-
-        .feature:hover {
-            transform: translateY(-5px);
-        }
-
-        .feature h3 {
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-
-        .tip {
-            background-color: #e8eaf6;
-            border-left: 4px solid #667eea;
-            padding: 15px 20px;
-            margin: 30px 0;
-            border-radius: 4px;
-            text-align: left;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 28px 20px;
-            }
-
-            h1 {
-                font-size: 1.9rem;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .feature {
-                transition: none;
-            }
-        }
-    </style>
+/* ---------- 降低动态效果 ---------- */
+@media (prefers-reduced-motion: reduce){
+  .ink{clip-path:none;animation:none!important}
+  .splash.is-writing .nibmove,.splash.is-writing .nibbob{display:none}
+  .splash,.page,.replay{transition:none}
+  .card{transform:none;transition:opacity .2s ease}
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>🚀 欢迎来到 Operit</h1>
-        <p>这是您的 Web 项目工作空间，开始创建精彩的网页吧！</p>
 
-        <div class="tip">
-            <strong>💡 提示：</strong> 您可以直接编辑这个 HTML 文件，或者创建新的 HTML、CSS 和 JavaScript 文件。所有更改都会实时反映在预览中。
-        </div>
+<main class="page" id="page">
+  <h1 class="sr-only">promise</h1>
+  <p class="mark" aria-hidden="true">promise</p>
+</main>
 
-        <div class="features">
-            <div class="feature">
-                <h3>📝 编辑文件</h3>
-                <p>在工作区中打开和编辑文件</p>
-            </div>
-            <div class="feature">
-                <h3>👀 实时预览</h3>
-                <p>保存后立即查看效果</p>
-            </div>
-            <div class="feature">
-                <h3>🎨 现代化</h3>
-                <p>支持最新的 Web 技术</p>
-            </div>
-        </div>
-    </div>
+<button class="replay" id="replay" type="button">↻ 重播</button>
 
-    <script>
-        console.log('✨ Operit Web 工作空间已就绪！');
-    </script>
+<div class="splash" id="splash" aria-hidden="true">
+  <span class="word">
+    <span class="ink" id="ink">promise</span>
+    <span class="nibmove">
+      <span class="nibbob">
+        <svg class="nib" viewBox="0 0 64 64" focusable="false" aria-hidden="true">
+          <path d="M10 54C14 44 22 34 34 24L50 10C54 6 60 12 56 18L42 34C34 44 26 50 18 54C15 55.6 11 56.2 10 54Z" fill="#111"/>
+          <path d="M12.2 51.8L31 33" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <circle cx="32.4" cy="31.6" r="3" fill="#fff"/>
+          <path d="M40 17.5L47 10.5" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".28" fill="none"/>
+        </svg>
+      </span>
+    </span>
+  </span>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="card">
+    <button class="close" id="close" type="button" aria-label="关闭">×</button>
+    <p class="card-mark" aria-hidden="true">promise</p>
+    <h2 class="card-title" id="modal-title">欢迎来到 promise 的主页</h2>
+    <p class="card-text">网站刚刚上线，内容正在慢慢补上。</p>
+    <button class="enter" id="enter" type="button">进 入</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var doc = document;
+  var splash = doc.getElementById('splash');
+  var ink = doc.getElementById('ink');
+  var modal = doc.getElementById('modal');
+  var replay = doc.getElementById('replay');
+  var enter = doc.getElementById('enter');
+  var close = doc.getElementById('close');
+  var scrim = doc.getElementById('scrim');
+  var body = doc.body;
+
+  var DUR = 2400, DELAY = 350, FADE = 500;
+  var timers = [];
+  var done = false;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduced = mq ? mq.matches : false;
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() {
+    for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+    timers = [];
+  }
+
+  function openModal() {
+    modal.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { modal.classList.add('is-open'); });
+    });
+    later(function () {
+      try { enter.focus({ preventScroll: true }); } catch (e) { try { enter.focus(); } catch (e2) {} }
+    }, 460);
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.classList.remove('is-open');
+    later(function () { modal.hidden = true; }, 380);
+  }
+
+  function endSplash() {
+    if (done) return;
+    done = true;
+    splash.classList.add('is-out');
+    body.classList.add('is-ready');
+    later(function () { splash.classList.add('is-gone'); }, FADE);
+    later(openModal, Math.round(FADE * 0.7));
+  }
+
+  function startWriting(snap) {
+    done = false;
+    clearTimers();
+    modal.classList.remove('is-open');
+    modal.hidden = true;
+    body.classList.remove('is-ready');
+    splash.classList.remove('is-gone', 'is-out', 'is-writing');
+    if (snap) splash.classList.add('snap');
+    void ink.offsetWidth;
+    if (snap) { splash.classList.remove('snap'); void ink.offsetWidth; }
+
+    if (reduced) {
+      body.classList.add('is-ready');
+      splash.classList.add('is-out');
+      later(function () { splash.classList.add('is-gone'); }, 80);
+      later(openModal, 140);
+      done = true;
+      return;
+    }
+
+    splash.classList.add('is-writing');
+    later(endSplash, DELAY + DUR + 800);
+  }
+
+  ink.addEventListener('animationend', function (e) {
+    if (e.target === ink) endSplash();
+  });
+  replay.addEventListener('click', function () { startWriting(true); });
+  close.addEventListener('click', closeModal);
+  enter.addEventListener('click', closeModal);
+  scrim.addEventListener('click', closeModal);
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+  if (mq && mq.addEventListener) {
+    mq.addEventListener('change', function (ev) { reduced = ev.matches; });
+  }
+
+  try {
+    startWriting(false);
+  } catch (err) {
+    body.classList.add('is-ready');
+    splash.classList.add('is-gone');
+    modal.hidden = false;
+    modal.classList.add('is-open');
+  }
+})();
+</script>
 </body>
 </html>
