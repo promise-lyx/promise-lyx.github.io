@@ -228,6 +228,41 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   .splash.is-writing .nibbob{animation:none}
   .card{transform:none;transition:opacity .2s ease}
 }
+
+/* ---------- 保护机制：尽力阻止截屏 / 录屏 / 复制 ---------- */
+html,body,body *{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-user-drag:none;
+}
+img,a{-webkit-user-drag:none}
+
+.shield{
+  position:fixed;
+  inset:0;
+  z-index:2147483647;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:#0a0a0b;
+  color:#5b5b61;
+  text-align:center;
+}
+.shield.is-on{display:flex}
+.shield-in{display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateY(-2vh)}
+.shield-lock{display:block;width:22px;height:22px;color:#4c4c52}
+.shield-title{margin:0;font-size:13px;line-height:1.5;letter-spacing:.34em;text-indent:.34em;color:#6e6e74}
+.shield-sub{margin:0;font-size:11px;line-height:1.5;letter-spacing:.18em;text-indent:.18em;color:#3d3d43}
+
+@media print{
+  html,body{background:#000!important}
+  body *{visibility:hidden!important}
+  .shield,.shield *{visibility:visible!important}
+  .shield{display:flex!important;position:fixed!important}
+}
 </style>
 </head>
 <body>
@@ -273,6 +308,18 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     <h2 class="card-title" id="modal-title">欢迎来到 promise 的主页</h2>
     <p class="card-text">网站刚刚上线，内容正在慢慢补上。</p>
     <button class="enter" id="enter" type="button">进 入</button>
+  </div>
+</div>
+
+<div class="shield" id="shield" aria-hidden="true">
+  <div class="shield-in">
+    <svg class="shield-lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="4.6" y="10.2" width="14.8" height="10.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M8 10.2V7.4a4 4 0 0 1 8 0v2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="12" cy="15.4" r="1.4" fill="currentColor"/>
+    </svg>
+    <p class="shield-title">内容已受保护</p>
+    <p class="shield-sub">请勿截屏 · 录屏 · 复制</p>
   </div>
 </div>
 
@@ -500,6 +547,104 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     modal.hidden = false;
     modal.classList.add('is-open');
   }
+})();
+</script>
+
+<script>
+/* ---------- 保护机制（尽力而为；网页无法调用系统级禁止截屏） ---------- */
+(function () {
+  var doc = document;
+  var shield = doc.getElementById('shield');
+  if (!shield) return;
+
+  var locked = false;
+  var flashT = 0;
+
+  function show() { shield.classList.add('is-on'); }
+  function hide() { if (!locked) shield.classList.remove('is-on'); }
+  function flash(ms) {
+    show();
+    clearTimeout(flashT);
+    flashT = setTimeout(hide, ms || 200);
+  }
+  function stop(e) { e.preventDefault(); return false; }
+
+  /* 1. 右键菜单 / 拖拽 / 选择 / 复制剪切 */
+  doc.addEventListener('contextmenu', stop, { passive: false });
+  doc.addEventListener('dragstart', stop, { passive: false });
+  doc.addEventListener('selectstart', stop, { passive: false });
+  doc.addEventListener('copy', stop);
+  doc.addEventListener('cut', stop);
+
+  /* 2. 快捷键：PrintScreen、另存 / 打印 / 源码、开发者工具 */
+  function onKey(e) {
+    var k = (e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === 'printscreen') { e.preventDefault(); flash(280); return; }
+    if (k === 'f12') { e.preventDefault(); flash(220); return; }
+    if (mod && (k === 'p' || k === 's' || k === 'u' || k === 'a' || k === 'c' || k === 'x')) {
+      e.preventDefault(); flash(220); return;
+    }
+    if (mod && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || k === 'k')) {
+      e.preventDefault(); flash(220); return;
+    }
+    if (e.metaKey && e.altKey && (k === 'u' || k === 'i' || k === 'j' || k === 'c')) {
+      e.preventDefault(); flash(220); return;
+    }
+    /* macOS 系统截屏快捷键：闪黑幕干扰 */
+    if (e.metaKey && e.shiftKey && (k === '3' || k === '4' || k === '5')) {
+      flash(1400); return;
+    }
+  }
+  doc.addEventListener('keydown', onKey, true);
+  doc.addEventListener('keyup', function (e) {
+    if ((e.key || '').toLowerCase() === 'printscreen') flash(280);
+  }, true);
+
+  /* 3. 打印：黑幕 + 隐藏内容 */
+  window.addEventListener('beforeprint', show);
+  window.addEventListener('afterprint', function () { setTimeout(hide, 80); });
+
+  /* 4. 切后台 / 失焦：隐私黑幕 */
+  doc.addEventListener('visibilitychange', function () {
+    if (doc.hidden) show(); else setTimeout(hide, 260);
+  });
+  window.addEventListener('blur', show);
+  window.addEventListener('focus', function () { setTimeout(hide, 260); });
+  if (doc.hidden) show();
+
+  /* 5. 拒绝页面内发起的屏幕捕获请求 */
+  function denyCapture() {
+    return Promise.reject(new DOMException('Screen capture is blocked on this page', 'NotAllowedError'));
+  }
+  try {
+    var md = navigator.mediaDevices;
+    if (md) {
+      try { md.getDisplayMedia = denyCapture; } catch (e1) {}
+      if (md.getDisplayMedia !== denyCapture) {
+        try {
+          Object.defineProperty(md, 'getDisplayMedia', {
+            value: denyCapture, configurable: true, writable: true
+          });
+        } catch (e2) {}
+      }
+    }
+    if (navigator.getDisplayMedia) navigator.getDisplayMedia = denyCapture;
+  } catch (err) {}
+
+  /* 6. 开发者工具检测（软封锁）：检测到调试器暂停时以黑幕遮蔽，关闭后恢复 */
+  setInterval(function () {
+    var t = Date.now();
+    (function () { debugger; })();
+    var paused = Date.now() - t > 180;
+    if (paused) {
+      locked = true;
+      show();
+    } else if (locked) {
+      locked = false;
+      hide();
+    }
+  }, 1500);
 })();
 </script>
 </body>
