@@ -1,2 +1,5 @@
 # promise-lyx.github.io
-personal site via GitHub Pages
+
+Personal site served by GitHub Pages.
+
+Live at: https://promise-lyx.github.io/
