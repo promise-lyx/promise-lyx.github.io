@@ -99,14 +99,16 @@ body{
 
 /* ---------- 弹窗 ---------- */
 .modal{
+  --mpad:24px;
   position:fixed;
   inset:0;
   z-index:80;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:24px;
+  padding:var(--mpad);
 }
+@media (max-width:520px){ .modal{--mpad:14px} }
 .modal[hidden]{display:none}
 .scrim{
   position:absolute;
@@ -119,10 +121,13 @@ body{
 }
 .card{
   position:relative;
-  width:min(360px,100%);
+  display:flex;
+  flex-direction:column;
+  width:min(400px,100%,calc((100vh - var(--mpad) * 2) * 9 / 16));
+  aspect-ratio:9 / 16;
   background:#fff;
-  border-radius:26px;
-  padding:32px 26px 24px;
+  border-radius:28px;
+  padding:28px 24px 20px;
   text-align:center;
   box-shadow:0 30px 70px rgba(0,0,0,.20),0 4px 14px rgba(0,0,0,.08);
   opacity:0;
@@ -130,11 +135,15 @@ body{
   transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s ease;
   will-change:transform,opacity;
 }
+@supports (height:100dvh){
+  .card{width:min(400px,100%,calc((100dvh - var(--mpad) * 2) * 9 / 16))}
+}
 .modal.is-open .scrim{opacity:1}
 .modal.is-open .card{opacity:1;transform:translateY(0) scale(1)}
 .card-mark{
   display:block;
-  width:128px;
+  flex:none;
+  width:126px;
   height:auto;
   aspect-ratio:var(--sig-ratio);
   margin:0 auto 10px;
@@ -142,21 +151,75 @@ body{
   -webkit-user-select:none;
 }
 .card-title{
-  margin:0 0 10px;
-  font-size:19px;
-  line-height:1.4;
+  flex:none;
+  margin:0 0 14px;
+  font-size:20px;
+  line-height:1.35;
   font-weight:600;
-  letter-spacing:.02em;
+  letter-spacing:.01em;
 }
-.card-text{
-  margin:0 0 22px;
-  font-size:14px;
-  line-height:1.7;
-  color:var(--muted);
+.card-mid{
+  position:relative;
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
 }
+.card-scroll{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:2px 8px 6px 2px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(0,0,0,.18) transparent;
+}
+.card-scroll::-webkit-scrollbar{width:5px}
+.card-scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:999px}
+.card-scroll::-webkit-scrollbar-track{background:transparent}
+.card-scroll:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:10px}
+.card-body p{
+  margin:0 0 1.25em;
+  font-size:clamp(16px,4.8vw,19px);
+  line-height:2;
+  letter-spacing:.01em;
+  color:#55554f;
+  text-align:justify;
+  text-justify:inter-ideograph;
+}
+.card-body p:last-child{margin-bottom:0}
+.card-body .card-sign{
+  text-align:right;
+  color:#111;
+  font-weight:600;
+  letter-spacing:.04em;
+}
+.card-fade{
+  position:absolute;
+  left:0;
+  right:6px;
+  bottom:0;
+  height:46px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 90%);
+  pointer-events:none;
+  opacity:1;
+  transition:opacity .35s ease;
+}
+.card.is-end .card-fade{opacity:0}
+.card-foot{flex:none;padding-top:14px}
+.card-hint{
+  margin:0 0 9px;
+  font-size:12px;
+  line-height:1.5;
+  letter-spacing:.04em;
+  color:#a3a39f;
+  transition:opacity .3s ease;
+}
+.card.is-end .card-hint{opacity:0;visibility:hidden}
 .enter{
   width:100%;
-  height:48px;
+  height:50px;
   border:0;
   border-radius:999px;
   background:var(--ink);
@@ -165,36 +228,19 @@ body{
   font-size:15px;
   letter-spacing:.12em;
   cursor:pointer;
-  transition:transform .18s ease,background .18s ease;
+  transition:transform .18s ease,background .28s ease,color .28s ease;
   -webkit-appearance:none;
   appearance:none;
 }
-.enter:hover{background:#000}
-.enter:active{transform:scale(.97)}
+.enter:disabled{
+  background:#d9d9d7;
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+  cursor:not-allowed;
+}
+.enter:not(:disabled):hover{background:#000}
+.enter:not(:disabled):active{transform:scale(.97)}
 .enter:focus-visible{outline:2px solid #111;outline-offset:3px}
-.close{
-  position:absolute;
-  top:12px;
-  right:12px;
-  width:36px;
-  height:36px;
-  display:grid;
-  place-items:center;
-  padding:0;
-  border:0;
-  border-radius:50%;
-  background:transparent;
-  color:#9a9a9a;
-  font-family:inherit;
-  font-size:22px;
-  line-height:1;
-  cursor:pointer;
-  transition:background .2s ease,color .2s ease;
-  -webkit-appearance:none;
-  appearance:none;
-}
-.close:hover{background:#f3f3f3;color:#333}
-.close:focus-visible{outline:2px solid #111;outline-offset:2px}
 
 /* ---------- 重播按钮 ---------- */
 .replay{
@@ -227,6 +273,7 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   .splash,.page,.replay,.inkfin,.nibwrap{transition:none}
   .splash.is-writing .nibbob{animation:none}
   .card{transform:none;transition:opacity .2s ease}
+  .card-fade,.card-hint,.enter{transition:none}
 }
 </style>
 </head>
@@ -267,12 +314,23 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
   <div class="scrim" id="scrim"></div>
-  <div class="card">
-    <button class="close" id="close" type="button" aria-label="关闭">×</button>
+  <div class="card" id="card">
     <svg class="card-mark" viewBox="0 0 1671 611" aria-hidden="true"><use href="#inkimg"/></svg>
-    <h2 class="card-title" id="modal-title">欢迎来到 promise 的主页</h2>
-    <p class="card-text">网站刚刚上线，内容正在慢慢补上。</p>
-    <button class="enter" id="enter" type="button">进 入</button>
+    <h2 class="card-title" id="modal-title">欢迎来到promise的个人主页</h2>
+    <div class="card-mid">
+      <div class="card-scroll" id="card-scroll" tabindex="0" role="region" aria-label="公告正文">
+        <div class="card-body" id="card-body">
+          <p>本网站是promise个人的公共非盈利开放网站，横眉网（2025）于2026年1月20日被确认在中国大陆访问受限，经promise于jml考量，于1月23日取消对公共开放，于1月24日正式下线并清空了GitHub数据。</p>
+          <p>时隔近一年，新网站promise的个人网站将接替横眉网，横眉网用户可移步本站，promise对此前版本进行升级，预计在2027年1月15日对公众开放，感谢理解与支持</p>
+          <p class="card-sign">————promise</p>
+        </div>
+      </div>
+      <div class="card-fade" aria-hidden="true"></div>
+    </div>
+    <div class="card-foot">
+      <p class="card-hint">滑到底部后即可进入</p>
+      <button class="enter" id="enter" type="button" disabled>进入</button>
+    </div>
   </div>
 </div>
 
@@ -287,10 +345,10 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   var inkfin = doc.getElementById('inkfin');
   var nibwrap = doc.getElementById('nibwrap');
   var modal = doc.getElementById('modal');
+  var card = doc.getElementById('card');
+  var cardScroll = doc.getElementById('card-scroll');
   var replay = doc.getElementById('replay');
   var enter = doc.getElementById('enter');
-  var close = doc.getElementById('close');
-  var scrim = doc.getElementById('scrim');
 
   var DELAY = 300, FADE = 500, TAIL = 420;
   var SPEED = 1700, FAST = 4200, MINF = 35;
@@ -421,13 +479,26 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   }
 
   /* ---- 弹窗 / 开屏流程 ---- */
+  function atBottom() {
+    return cardScroll.scrollHeight - cardScroll.clientHeight - cardScroll.scrollTop <= 2;
+  }
+
+  function syncGate() {
+    var ok = atBottom();
+    enter.disabled = !ok;
+    card.classList.toggle('is-end', ok);
+  }
+
   function openModal() {
     modal.hidden = false;
+    cardScroll.scrollTop = 0;
+    syncGate();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { modal.classList.add('is-open'); });
     });
     later(function () {
-      try { enter.focus({ preventScroll: true }); } catch (e) { try { enter.focus(); } catch (e2) {} }
+      var t = enter.disabled ? cardScroll : enter;
+      try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
     }, 460);
   }
 
@@ -481,16 +552,12 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   }
 
   replay.addEventListener('click', function () { startWriting(true); });
-  close.addEventListener('click', closeModal);
   enter.addEventListener('click', closeModal);
-  scrim.addEventListener('click', closeModal);
-  doc.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
+  cardScroll.addEventListener('scroll', syncGate, { passive: true });
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function (ev) { reduced = ev.matches; });
   }
-  window.addEventListener('resize', function () { sizeNib(); });
+  window.addEventListener('resize', function () { sizeNib(); syncGate(); });
 
   try {
     startWriting(false);
@@ -498,6 +565,8 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     body.classList.add('is-ready');
     splash.classList.add('is-gone');
     modal.hidden = false;
+    cardScroll.scrollTop = 0;
+    syncGate();
     modal.classList.add('is-open');
   }
 })();
