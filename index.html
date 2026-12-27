@@ -244,6 +244,32 @@ body{
 .enter:not(:disabled):active{transform:scale(.97)}
 .enter:focus-visible{outline:2px solid #111;outline-offset:3px}
 
+/* ---------- 地区提示弹窗（中国大陆访客） ---------- */
+.gmodal{z-index:90}
+.gcard{
+  width:min(340px,100%);
+  aspect-ratio:auto;
+  padding:26px 22px 20px;
+}
+.gcard-title{
+  margin:0 0 12px;
+  font-size:18px;
+  line-height:1.4;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.gcard-text{
+  margin:0 0 20px;
+  font-size:15px;
+  line-height:1.9;
+  color:#55554f;
+  text-align:justify;
+  text-justify:inter-ideograph;
+  text-indent:2em;
+  word-break:break-word;
+}
+.gcard .enter{height:46px}
+
 /* ---------- 重播按钮 ---------- */
 .replay{
   position:fixed;
@@ -336,6 +362,15 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   </div>
 </div>
 
+<div class="modal gmodal" id="geo-modal" role="dialog" aria-modal="true" aria-labelledby="geo-title" hidden>
+  <div class="scrim"></div>
+  <div class="card gcard">
+    <h2 class="gcard-title" id="geo-title">提示</h2>
+    <p class="gcard-text" id="geo-text">检测到您的访问地为中国大陆。</p>
+    <button class="enter" id="geo-ok" type="button">知道了</button>
+  </div>
+</div>
+
 <script>
 (function () {
   var doc = document;
@@ -351,6 +386,8 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   var cardScroll = doc.getElementById('card-scroll');
   var replay = doc.getElementById('replay');
   var enter = doc.getElementById('enter');
+  var geoModal = doc.getElementById('geo-modal');
+  var geoOk = doc.getElementById('geo-ok');
 
   var DELAY = 300, FADE = 500, TAIL = 420;
   var SPEED = 1700, FAST = 4200, MINF = 35;
@@ -513,6 +550,112 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     later(function () { modal.hidden = true; }, 380);
   }
 
+  /* ---- 访客地区检测：来自中国大陆时，点「进入」后再弹一次提示 ---- */
+  var GEO_KEY = 'promise_geo_cn_v1';
+  var geoState = 'idle';
+  var geoCN = false;
+  var geoCbs = [];
+
+  function geoCacheRead() {
+    try {
+      var v = window.sessionStorage.getItem(GEO_KEY);
+      if (v === '1') return true;
+      if (v === '0') return false;
+    } catch (e) {}
+    return null;
+  }
+
+  function geoCacheWrite(cn) {
+    try { window.sessionStorage.setItem(GEO_KEY, cn ? '1' : '0'); } catch (e) {}
+  }
+
+  function geoDone(cn) {
+    geoState = 'done';
+    geoCN = !!cn;
+    var cbs = geoCbs;
+    geoCbs = [];
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](geoCN); } catch (e) {}
+    }
+  }
+
+  function geoWhen(fn) {
+    if (geoState === 'done') { fn(geoCN); return; }
+    geoCbs.push(fn);
+  }
+
+  function geoRequest(url, pick, ms) {
+    return new Promise(function (resolve) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var fin = false;
+      var to = setTimeout(function () {
+        if (fin) return;
+        fin = true;
+        if (ctl) { try { ctl.abort(); } catch (e) {} }
+        resolve('');
+      }, ms);
+      var opt = { cache: 'no-store' };
+      if (ctl) opt.signal = ctl.signal;
+      fetch(url, opt).then(function (r) {
+        return r && r.ok ? r.json() : null;
+      }).then(function (j) {
+        if (fin) return;
+        fin = true;
+        clearTimeout(to);
+        var cc = '';
+        try { cc = j ? String(pick(j) || '') : ''; } catch (e) { cc = ''; }
+        resolve(cc.toUpperCase());
+      }).catch(function () {
+        if (fin) return;
+        fin = true;
+        clearTimeout(to);
+        resolve('');
+      });
+    });
+  }
+
+  function detectGeo() {
+    var cached = geoCacheRead();
+    if (cached !== null) { geoDone(cached); return; }
+    if (!window.fetch || !window.Promise) { geoDone(false); return; }
+    geoState = 'pending';
+    var srcs = [
+      ['https://ipwho.is/', function (j) { return j.country_code; }],
+      ['https://api.ip.sb/geoip', function (j) { return j.country_code; }],
+      ['https://ipapi.co/json/', function (j) { return j.country_code; }]
+    ];
+    (function step(i) {
+      if (i >= srcs.length) { geoDone(false); return; }
+      geoRequest(srcs[i][0], srcs[i][1], 4500).then(function (cc) {
+        if (cc) {
+          var cn = cc === 'CN';
+          geoCacheWrite(cn);
+          geoDone(cn);
+        } else {
+          step(i + 1);
+        }
+      });
+    })(0);
+  }
+
+  function showGeoModal() {
+    if (!geoModal) return;
+    geoModal.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { geoModal.classList.add('is-open'); });
+    });
+    later(function () {
+      if (!geoOk) return;
+      try { geoOk.focus({ preventScroll: true }); } catch (e) { try { geoOk.focus(); } catch (e2) {} }
+    }, 420);
+  }
+
+  function closeGeoModal() {
+    if (!geoModal || geoModal.hidden) return;
+    geoModal.classList.remove('is-open');
+    later(function () { geoModal.hidden = true; }, 380);
+  }
+
   function endSplash() {
     if (done) return;
     done = true;
@@ -557,12 +700,20 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   }
 
   replay.addEventListener('click', function () { startWriting(true); });
-  enter.addEventListener('click', closeModal);
+  enter.addEventListener('click', function () {
+    closeModal();
+    geoWhen(function (cn) {
+      if (cn) later(showGeoModal, 420);
+    });
+  });
+  if (geoOk) geoOk.addEventListener('click', closeGeoModal);
   cardScroll.addEventListener('scroll', syncGate, { passive: true });
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function (ev) { reduced = ev.matches; });
   }
   window.addEventListener('resize', function () { sizeNib(); syncGate(); });
+
+  detectGeo();
 
   try {
     startWriting(false);
