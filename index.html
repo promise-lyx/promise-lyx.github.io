@@ -389,35 +389,9 @@ body{
 .gsmall{margin:0 !important;font-size:12px !important;line-height:1.7 !important;color:#8f8f88 !important;text-indent:0 !important;text-align:center !important}
 .gstatus-line{margin:0 0 10px !important;font-size:13px !important;line-height:1.7 !important;color:#55554f !important;text-indent:0 !important;text-align:center !important}
 
-/* ---------- 重播按钮 ---------- */
-.replay{
-  position:fixed;
-  right:18px;
-  bottom:calc(18px + env(safe-area-inset-bottom,0px));
-  z-index:20;
-  padding:8px 14px;
-  border:1px solid rgba(0,0,0,.14);
-  border-radius:999px;
-  background:#fff;
-  color:#999;
-  font-family:inherit;
-  font-size:12px;
-  letter-spacing:.04em;
-  cursor:pointer;
-  opacity:0;
-  transform:translateY(6px);
-  pointer-events:none;
-  transition:opacity .45s ease .25s,transform .45s ease .25s,color .2s ease,border-color .2s ease;
-  -webkit-appearance:none;
-  appearance:none;
-}
-body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
-.replay:hover{color:#111;border-color:rgba(0,0,0,.32)}
-.replay:focus-visible{outline:2px solid #111;outline-offset:3px}
-
 /* ---------- 降低动态效果 ---------- */
 @media (prefers-reduced-motion: reduce){
-  .splash,.page,.replay,.inkfin,.nibwrap{transition:none}
+  .splash,.page,.inkfin,.nibwrap{transition:none}
   .splash.is-writing .nibbob{animation:none}
   .card{transform:none;transition:opacity .2s ease}
   .card-fade,.card-hint,.enter{transition:none}
@@ -439,8 +413,6 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   <svg class="mark" viewBox="0 0 1671 611" role="img" aria-label="promise 手写签名"><use href="#inkimg"/></svg>
   <p class="ban" id="ban-text" role="status" hidden>你被禁止访问</p>
 </main>
-
-<button class="replay" id="replay" type="button">↻ 重播</button>
 
 <div class="splash" id="splash" aria-hidden="true">
   <div class="sigwrap" id="sigwrap">
@@ -646,7 +618,6 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   var modal = doc.getElementById('modal');
   var card = doc.getElementById('card');
   var cardScroll = doc.getElementById('card-scroll');
-  var replay = doc.getElementById('replay');
   var enter = doc.getElementById('enter');
   var geoModal = doc.getElementById('geo-modal');
   var geoQuit = doc.getElementById('geo-quit');
@@ -1374,7 +1345,6 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     later(endSplash, DELAY + TOTAL + TAIL + 900);
   }
 
-  replay.addEventListener('click', function () { startWriting(true); });
   enter.addEventListener('click', function () {
     closeModal();
     geoWhen(function (cn) {
