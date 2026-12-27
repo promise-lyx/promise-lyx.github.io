@@ -178,7 +178,7 @@ body{
 .card-scroll::-webkit-scrollbar{width:5px}
 .card-scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:999px}
 .card-scroll::-webkit-scrollbar-track{background:transparent}
-.card-scroll:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:10px}
+.card-scroll:focus{outline:none}
 .card-body p{
   margin:0 0 1.25em;
   font-size:clamp(16px,4.8vw,19px);
@@ -187,9 +187,11 @@ body{
   color:#55554f;
   text-align:justify;
   text-justify:inter-ideograph;
+  text-indent:2em;
 }
 .card-body p:last-child{margin-bottom:0}
 .card-body .card-sign{
+  text-indent:0;
   text-align:right;
   color:#111;
   font-weight:600;
@@ -322,7 +324,7 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
         <div class="card-body" id="card-body">
           <p>本网站是promise个人的公共非盈利开放网站，横眉网（2025）于2026年1月20日被确认在中国大陆访问受限，经promise于jml考量，于1月23日取消对公共开放，于1月24日正式下线并清空了GitHub数据。</p>
           <p>时隔近一年，新网站promise的个人网站将接替横眉网，横眉网用户可移步本站，promise对此前版本进行升级，预计在2027年1月15日对公众开放，感谢理解与支持</p>
-          <p class="card-sign">————promise</p>
+          <p class="card-sign">——promise</p>
         </div>
       </div>
       <div class="card-fade" aria-hidden="true"></div>
@@ -479,18 +481,21 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   }
 
   /* ---- 弹窗 / 开屏流程 ---- */
+  var unlocked = false;
+
   function atBottom() {
     return cardScroll.scrollHeight - cardScroll.clientHeight - cardScroll.scrollTop <= 2;
   }
 
   function syncGate() {
-    var ok = atBottom();
-    enter.disabled = !ok;
-    card.classList.toggle('is-end', ok);
+    if (!unlocked && atBottom()) unlocked = true;
+    enter.disabled = !unlocked;
+    card.classList.toggle('is-end', unlocked);
   }
 
   function openModal() {
     modal.hidden = false;
+    unlocked = false;
     cardScroll.scrollTop = 0;
     syncGate();
     requestAnimationFrame(function () {
@@ -565,6 +570,7 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     body.classList.add('is-ready');
     splash.classList.add('is-gone');
     modal.hidden = false;
+    unlocked = false;
     cardScroll.scrollTop = 0;
     syncGate();
     modal.classList.add('is-open');
