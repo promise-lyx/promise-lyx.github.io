@@ -352,6 +352,42 @@ body{
 }
 @keyframes gspin{to{transform:rotate(360deg)}}
 .gload-text{margin:0;font-size:14px;letter-spacing:.06em;color:#77776f}
+/* ---------- 申请表 / 查询 / 访问码（v9） ---------- */
+.glinks{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:4px}
+.glink{border:0;background:none;padding:4px 2px;font-family:inherit;font-size:12.5px;letter-spacing:.04em;color:#77776f;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.glink:hover{color:#111}
+.glink:focus-visible{outline:2px solid #111;outline-offset:2px;border-radius:4px}
+.gdot{color:#c2c2bd;font-size:12px}
+.glink.inlim{display:inline;padding:0;font-size:inherit}
+.gform-lead{margin:0 0 14px !important;font-size:13.5px !important;line-height:1.7 !important;color:#77776f !important;text-indent:0 !important;text-align:left !important}
+.greq{color:#c0392b}
+.fopt{color:#a3a39f;font-weight:400;font-size:12px;letter-spacing:.02em}
+.fld{margin:0 0 14px;text-align:left}
+.flabel{display:block;margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#33332f}
+.fhint{margin-top:5px;font-size:11.5px;line-height:1.5;color:#a3a39f}
+.fin{display:block;width:100%;height:42px;padding:0 12px;border:1px solid rgba(0,0,0,.16);border-radius:12px;background:#fff;color:#111;font-family:inherit;font-size:15px;line-height:1.4;-webkit-appearance:none;appearance:none}
+.fin::placeholder{color:#b5b5b0}
+.fin:focus{outline:none;border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.08)}
+.ftxt{height:auto;min-height:64px;padding:9px 12px;resize:vertical}
+.fmono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+.ctypes{display:flex;gap:8px;margin:0 0 8px}
+.ctype{position:relative;flex:1 1 0;display:block}
+.ctype input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.ctype span{display:block;padding:8px 4px;border:1px solid rgba(0,0,0,.16);border-radius:999px;font-size:12.5px;text-align:center;color:#55554f;cursor:pointer;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.ctype input:checked + span{background:#111;border-color:#111;color:#fff}
+.ctype input:focus-visible + span{outline:2px solid #111;outline-offset:2px}
+.purs{display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.55;color:#33332f;cursor:pointer;text-align:left}
+.chk input{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:#111}
+.chk.agree{margin-top:4px;color:#55554f}
+.hpfield{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.ferr{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#c0392b;text-align:left;text-indent:0 !important}
+.ferr[hidden]{display:none}
+.gform-note{margin:10px 0 2px !important;font-size:11.5px !important;line-height:1.6 !important;color:#a3a39f !important;text-indent:0 !important;text-align:left !important}
+.gcodelab{margin:0 0 6px !important;font-size:11.5px !important;letter-spacing:.1em !important;color:#8f8f88 !important;text-align:center !important;text-indent:0 !important}
+.gcode{margin:0 0 12px;padding:12px 10px;border:1px dashed rgba(0,0,0,.22);border-radius:12px;background:#fafaf8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(17px,5vw,21px);font-weight:700;letter-spacing:.08em;color:#111;text-align:center;word-break:break-all;user-select:all;-webkit-user-select:all}
+.gsmall{margin:0 !important;font-size:12px !important;line-height:1.7 !important;color:#8f8f88 !important;text-indent:0 !important;text-align:center !important}
+.gstatus-line{margin:0 0 10px !important;font-size:13px !important;line-height:1.7 !important;color:#55554f !important;text-indent:0 !important;text-align:center !important}
 
 /* ---------- 重播按钮 ---------- */
 .replay{
@@ -387,6 +423,7 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   .card-fade,.card-hint,.enter{transition:none}
   .gspin{animation:none}
   .ban{transition:none}
+  .ctype span{transition:none}
 }
 </style>
 </head>
@@ -464,25 +501,138 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
       <div class="gfoot">
         <button class="enter" id="geo-quit" type="button">我已知晓 退出网站</button>
         <button class="enter ghost" id="geo-apply" type="button">向promise提出申请</button>
+        <div class="glinks">
+          <button class="glink" id="geo-go-code" type="button">输入访问码</button>
+          <span class="gdot" aria-hidden="true">·</span>
+          <button class="glink" id="geo-go-check" type="button">查询申请进度</button>
+        </div>
+      </div>
+    </div>
+    <div class="gpage" id="geo-form" hidden>
+      <h2 class="gcard-title">向promise提出申请</h2>
+      <div class="gbody" id="geo-form-body">
+        <p class="gform-lead">请如实填写以下信息，promise将进行人工审核。带 <span class="greq">*</span>的为必填项。</p>
+        <div class="fld">
+          <label class="flabel" for="ap-name">称呼 / 备注 <span class="greq">*</span></label>
+          <input class="fin" id="ap-name" type="text" maxlength="20" autocomplete="off" placeholder="真实姓名或较固定的网名">
+          <div class="fhint">推荐填写真实姓名或较固定的网名</div>
+        </div>
+        <div class="fld">
+          <span class="flabel">联系方式 <span class="greq">*</span></span>
+          <div class="ctypes" role="radiogroup" aria-label="联系方式类型">
+            <label class="ctype"><input type="radio" name="ap-ctype" value="google" checked><span>谷歌邮箱</span></label>
+            <label class="ctype"><input type="radio" name="ap-ctype" value="qq"><span>QQ号</span></label>
+            <label class="ctype"><input type="radio" name="ap-ctype" value="wechat"><span>微信号</span></label>
+          </div>
+          <input class="fin" id="ap-contact" type="text" inputmode="email" autocomplete="off" maxlength="64" placeholder="name@gmail.com">
+          <div class="fhint" id="ap-contact-hint">仅支持谷歌邮箱（@gmail.com / @googlemail.com），提交前会校验格式是否有效</div>
+        </div>
+        <div class="fld">
+          <label class="flabel" for="ap-city">所在城市 <span class="fopt">选填</span></label>
+          <input class="fin" id="ap-city" type="text" maxlength="30" autocomplete="off" placeholder="如：上海">
+        </div>
+        <div class="fld">
+          <label class="flabel" for="ap-identity">身份 <span class="fopt">选填</span></label>
+          <input class="fin" id="ap-identity" type="text" maxlength="30" autocomplete="off" placeholder="如：学生 / 上班族 / 自由职业">
+        </div>
+        <div class="fld">
+          <span class="flabel">访问目的（可多选）<span class="greq">*</span></span>
+          <div class="purs">
+            <label class="chk"><input type="checkbox" name="ap-purpose" value="了解 promise的个人近况"><span>了解 promise的个人近况</span></label>
+            <label class="chk"><input type="checkbox" name="ap-purpose" value="曾是横眉网用户"><span>曾是横眉网用户</span></label>
+            <label class="chk"><input type="checkbox" name="ap-purpose" value="朋友或熟人介绍"><span>朋友或熟人介绍</span></label>
+            <label class="chk"><input type="checkbox" name="ap-purpose" value="学术或工作交流"><span>学术或工作交流</span></label>
+            <label class="chk"><input type="checkbox" name="ap-purpose" value="其他"><span>其他</span></label>
+          </div>
+        </div>
+        <div class="fld">
+          <label class="flabel" for="ap-pnote">请填写你自己的访问目的 <span class="greq">*</span></label>
+          <textarea class="fin ftxt" id="ap-pnote" maxlength="200" placeholder="必填。请用你自己的话说明访问本站的目的（≤200字）"></textarea>
+        </div>
+        <div class="fld">
+          <label class="flabel" for="ap-note">补充说明 <span class="fopt">选填</span></label>
+          <textarea class="fin ftxt" id="ap-note" maxlength="200" placeholder="其他想告诉 promise的话（≤200字）"></textarea>
+        </div>
+        <label class="chk agree"><input type="checkbox" id="ap-agree"><span>我承诺所填信息真实有效，并同意 promise仅将上述信息用于本次访问审核。</span></label>
+        <div class="hpfield" aria-hidden="true"><label>请勿填写此项<input id="ap-hp" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="ferr" id="ap-err" role="alert" hidden></p>
+        <p class="gform-note">提交后请保存好申请编号，审核结果需凭「编号 + 联系方式」查询。</p>
+      </div>
+      <div class="gfoot">
+        <button class="enter" id="ap-submit" type="button">提交申请</button>
+        <button class="enter ghost" id="ap-back" type="button">返回</button>
       </div>
     </div>
     <div class="gload" id="geo-load" hidden>
       <span class="gspin" aria-hidden="true"></span>
-      <p class="gload-text">正在提交申请…</p>
+      <p class="gload-text" id="geo-load-text">正在提交申请…</p>
     </div>
     <div class="gpage" id="geo-page2" hidden>
       <svg class="ghero" viewBox="0 0 960 540" aria-hidden="true" focusable="false"><use href="#geoimg"/></svg>
       <h2 class="gcard-title" id="geo-title2">申请已提交</h2>
       <div class="gbody gcenter">
-        <p>promise已收到您的访问申请，将尽快进行人工审核。审核通过后即可访问本站。</p>
+        <p>promise已收到你的访问申请，将尽快进行人工审核。</p>
+        <p class="gcodelab">你的申请编号</p>
+        <div class="gcode" id="geo-done-code">PR-00000000-0000</div>
+        <p class="gsmall">请截图保存此编号。审核结果请凭「申请编号 + 联系方式」查询。</p>
       </div>
       <div class="gfoot">
-        <button class="enter" id="geo-page2-ok" type="button">知道了</button>
+        <button class="enter" id="geo-done-check" type="button">查询审核进度</button>
+        <button class="enter ghost" id="geo-done-ok" type="button">知道了</button>
+      </div>
+    </div>
+    <div class="gpage" id="geo-check" hidden>
+      <h2 class="gcard-title">查询申请进度</h2>
+      <div class="gbody">
+        <p class="gform-lead">请输入提交申请时获得的申请编号，以及当时填写的联系方式。</p>
+        <div class="fld">
+          <label class="flabel" for="ck-code">申请编号</label>
+          <input class="fin fmono" id="ck-code" type="text" autocomplete="off" autocapitalize="characters" placeholder="PR-YYYYMMDD-XXXX">
+        </div>
+        <div class="fld">
+          <label class="flabel" for="ck-contact">联系方式</label>
+          <input class="fin" id="ck-contact" type="text" autocomplete="off" placeholder="申请时填写的邮箱 / QQ / 微信号">
+        </div>
+        <p class="ferr" id="ck-err" role="alert" hidden></p>
+      </div>
+      <div class="gfoot">
+        <button class="enter" id="ck-submit" type="button">查询</button>
+        <button class="enter ghost" id="ck-back" type="button">返回</button>
+      </div>
+    </div>
+    <div class="gpage" id="geo-status" hidden>
+      <h2 class="gcard-title" id="st-title">申请状态</h2>
+      <div class="gbody" id="st-body"></div>
+      <div class="gfoot" id="st-foot"></div>
+    </div>
+    <div class="gpage" id="geo-code" hidden>
+      <h2 class="gcard-title">输入访问码</h2>
+      <div class="gbody">
+        <p class="gform-lead">请输入 promise审核通过后向你提供的访问码。每次进入本站都需要填写。</p>
+        <div class="fld">
+          <label class="flabel" for="vc-code">访问码</label>
+          <input class="fin fmono" id="vc-code" type="text" autocomplete="off" autocapitalize="characters" placeholder="PX-XXXX-XXXX" maxlength="16">
+        </div>
+        <p class="ferr" id="vc-err" role="alert" hidden></p>
+        <p class="gsmall">访问码终身有效。尚未申请？<button class="glink inlim" id="vc-go-apply" type="button">向promise提出申请</button></p>
+      </div>
+      <div class="gfoot">
+        <button class="enter" id="vc-submit" type="button">验证并进入</button>
+        <button class="enter ghost" id="vc-back" type="button">返回</button>
+      </div>
+    </div>
+    <div class="gpage" id="geo-pass" hidden>
+      <svg class="ghero" viewBox="0 0 960 540" aria-hidden="true" focusable="false"><use href="#geoimg"/></svg>
+      <h2 class="gcard-title">验证通过</h2>
+      <div class="gbody gcenter">
+        <p>访问码有效，欢迎访问 promise的个人主页。</p>
+      </div>
+      <div class="gfoot">
+        <button class="enter" id="geo-pass-ok" type="button">进入网站</button>
       </div>
     </div>
   </div>
 </div>
-
 <script>
 (function () {
   var doc = document;
@@ -504,7 +654,43 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   var geoPage1 = doc.getElementById('geo-page1');
   var geoPage2 = doc.getElementById('geo-page2');
   var geoLoad = doc.getElementById('geo-load');
-  var geoPage2Ok = doc.getElementById('geo-page2-ok');
+  var geoForm = doc.getElementById('geo-form');
+  var geoCheck = doc.getElementById('geo-check');
+  var geoStatus = doc.getElementById('geo-status');
+  var geoCode = doc.getElementById('geo-code');
+  var geoPass = doc.getElementById('geo-pass');
+  var geoLoadText = doc.getElementById('geo-load-text');
+  var geoDoneCheck = doc.getElementById('geo-done-check');
+  var geoDoneOk = doc.getElementById('geo-done-ok');
+  var geoDoneCode = doc.getElementById('geo-done-code');
+  var geoGoCode = doc.getElementById('geo-go-code');
+  var geoGoCheck = doc.getElementById('geo-go-check');
+  var geoPassOk = doc.getElementById('geo-pass-ok');
+  var apName = doc.getElementById('ap-name');
+  var apContact = doc.getElementById('ap-contact');
+  var apContactHint = doc.getElementById('ap-contact-hint');
+  var apCity = doc.getElementById('ap-city');
+  var apIdentity = doc.getElementById('ap-identity');
+  var apPnote = doc.getElementById('ap-pnote');
+  var apNote = doc.getElementById('ap-note');
+  var apAgree = doc.getElementById('ap-agree');
+  var apHp = doc.getElementById('ap-hp');
+  var apErr = doc.getElementById('ap-err');
+  var apSubmit = doc.getElementById('ap-submit');
+  var apBack = doc.getElementById('ap-back');
+  var ckCode = doc.getElementById('ck-code');
+  var ckContact = doc.getElementById('ck-contact');
+  var ckErr = doc.getElementById('ck-err');
+  var ckSubmit = doc.getElementById('ck-submit');
+  var ckBack = doc.getElementById('ck-back');
+  var vcCode = doc.getElementById('vc-code');
+  var vcErr = doc.getElementById('vc-err');
+  var vcSubmit = doc.getElementById('vc-submit');
+  var vcBack = doc.getElementById('vc-back');
+  var vcGoApply = doc.getElementById('vc-go-apply');
+  var stTitle = doc.getElementById('st-title');
+  var stBody = doc.getElementById('st-body');
+  var stFoot = doc.getElementById('st-foot');
   var banText = doc.getElementById('ban-text');
 
   var DELAY = 300, FADE = 500, TAIL = 420;
@@ -758,12 +944,35 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     })(0);
   }
 
-  var geoLoadTimer = 0;
+  /* ---- v9：申请表 / 查询进度 / 访问码（Supabase RPC） ---- */
+  /* 把下面两行换成你的 Supabase 项目：Project URL 与 anon public key */
+  var SUPA_URL = 'https://ffaveinoxyhvrkhyqeef.supabase.co';
+  var SUPA_KEY = 'sb_publishable_ubSqhuWLvBYVJr5iaeNpFA_sYXPAQpb';
+
+  function geoLoadTextSet(t) {
+    if (geoLoadText) geoLoadText.textContent = t;
+  }
+
+  var geoTitleSeq = 0;
+
+  function geoLabelSync() {
+    if (!geoModal) return;
+    var t = geoModal.querySelector('.gpage:not([hidden]) .gcard-title');
+    if (!t) { geoModal.removeAttribute('aria-labelledby'); return; }
+    if (!t.id) t.id = 'geo-t' + (++geoTitleSeq);
+    geoModal.setAttribute('aria-labelledby', t.id);
+  }
 
   function geoSetPage(n) {
     if (geoPage1) geoPage1.hidden = n !== 1;
+    if (geoForm) geoForm.hidden = n !== 'form';
     if (geoLoad) geoLoad.hidden = n !== 'load';
     if (geoPage2) geoPage2.hidden = n !== 2;
+    if (geoCheck) geoCheck.hidden = n !== 'check';
+    if (geoStatus) geoStatus.hidden = n !== 'status';
+    if (geoCode) geoCode.hidden = n !== 'code';
+    if (geoPass) geoPass.hidden = n !== 'pass';
+    geoLabelSync();
   }
 
   function geoFocus(el) {
@@ -771,21 +980,332 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
     try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
   }
 
-  function geoApplyNow() {
-    if (!geoLoad || geoLoadTimer) return;
-    geoSetPage('load');
-    geoLoadTimer = setTimeout(function () {
-      geoLoadTimer = 0;
-      if (!geoModal || geoModal.hidden) return;
-      geoSetPage(2);
-      geoFocus(geoPage2Ok);
-    }, 900);
+  function showErr(el, msg) {
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
   }
 
-  function setBanned(on) {
+  function supaRpc(fn, body) {
+    if (!SUPA_URL || !SUPA_KEY) return Promise.reject({ code: 'unconfigured' });
+    var base = String(SUPA_URL).replace(/\/+$/, '');
+    return fetch(base + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (!r.ok) throw { code: 'http', status: r.status };
+      return r.json();
+    });
+  }
+
+  var APPLY_ERR = {
+    invalid_name: '称呼请填写1–20个字。',
+    invalid_contact_type: '请选择联系方式类型。',
+    invalid_contact: '联系方式格式不正确，请检查后重试。',
+    invalid_purposes: '请至少选择一个访问目的。',
+    invalid_purpose_note: '请填写你自己的访问目的（1–200字）。',
+    note_too_long: '补充说明不能超过200字。',
+    rate_limited: '提交过于频繁，请稍后再试。',
+    failed: '提交失败，请稍后重试。',
+    unconfigured: '申请服务尚未配置，请联系 promise。'
+  };
+
+  function netErr(e) {
+    if (e && e.code === 'unconfigured') return '服务尚未配置，请联系 promise。';
+    if (e && e.code === 'http') return '服务异常（' + e.status + '），请稍后重试。';
+    return '网络异常，请稍后重试。';
+  }
+
+  function val(el) { return el ? String(el.value || '').trim() : ''; }
+
+  function pickedType() {
+    var r = doc.querySelector('input[name="ap-ctype"]:checked');
+    return r ? r.value : '';
+  }
+
+  function pickedPurposes() {
+    var list = doc.querySelectorAll('input[name="ap-purpose"]:checked');
+    var out = [];
+    for (var i = 0; i < list.length; i++) out.push(list[i].value);
+    return out;
+  }
+
+  var CTINFO = {
+    google: { ph: 'name@gmail.com', hint: '仅支持谷歌邮箱（@gmail.com / @googlemail.com），提交前会校验格式是否有效' },
+    qq: { ph: '如 123456789', hint: 'QQ号：5–11位数字，首位不能为0' },
+    wechat: { ph: '如 wxid_abc123', hint: '微信号：6–20位，以字母开头，可含字母、数字、下划线、减号' }
+  };
+
+  function syncCType() {
+    var t = pickedType();
+    var info = CTINFO[t] || CTINFO.google;
+    if (apContact) {
+      apContact.placeholder = info.ph;
+      apContact.setAttribute('inputmode', t === 'qq' ? 'numeric' : (t === 'google' ? 'email' : 'text'));
+      apContact.maxLength = t === 'qq' ? 11 : (t === 'wechat' ? 20 : 64);
+    }
+    if (apContactHint) apContactHint.textContent = info.hint;
+  }
+
+  function validGmail(s) {
+    s = String(s || '').trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._]{4,28}[a-z0-9]@(gmail|googlemail)\.com$/.test(s)) return false;
+    if (s.indexOf('..') >= 0) return false;
+    return true;
+  }
+
+  function validQQ(s) { return /^[1-9][0-9]{4,10}$/.test(String(s || '').trim()); }
+  function validWechat(s) { return /^[A-Za-z][A-Za-z0-9_-]{5,19}$/.test(String(s || '').trim()); }
+
+  var applyBusy = false;
+  var lastApplyCode = '';
+
+  function resetApplyForm() {
+    if (apName) apName.value = '';
+    if (apContact) apContact.value = '';
+    if (apCity) apCity.value = '';
+    if (apIdentity) apIdentity.value = '';
+    if (apPnote) apPnote.value = '';
+    if (apNote) apNote.value = '';
+    if (apHp) apHp.value = '';
+    if (apAgree) apAgree.checked = false;
+    var cs = doc.querySelectorAll('input[name="ap-purpose"]');
+    for (var i = 0; i < cs.length; i++) cs[i].checked = false;
+    showErr(apErr, '');
+  }
+
+  function submitApply() {
+    if (applyBusy) return;
+    showErr(apErr, '');
+    var name = val(apName);
+    var type = pickedType();
+    var contact = val(apContact);
+    var city = val(apCity);
+    var identity = val(apIdentity);
+    var purposes = pickedPurposes();
+    var pnote = val(apPnote);
+    var note = val(apNote);
+    var hp = val(apHp);
+
+    if (name.length < 1 || name.length > 20) { showErr(apErr, '称呼请填写1–20个字。'); geoFocus(apName); return; }
+    if (type === 'google' && !validGmail(contact)) { showErr(apErr, '请输入有效的谷歌邮箱（@gmail.com / @googlemail.com）。'); geoFocus(apContact); return; }
+    if (type === 'qq' && !validQQ(contact)) { showErr(apErr, 'QQ号格式不正确（5–11位数字，首位不为0）。'); geoFocus(apContact); return; }
+    if (type === 'wechat' && !validWechat(contact)) { showErr(apErr, '微信号格式不正确（6–20位，以字母开头）。'); geoFocus(apContact); return; }
+    if (!purposes.length) { showErr(apErr, '请至少选择一个访问目的。'); return; }
+    if (!pnote.length || pnote.length > 200) { showErr(apErr, '请填写你自己的访问目的（1–200字）。'); geoFocus(apPnote); return; }
+    if (note.length > 200) { showErr(apErr, '补充说明不能超过200字。'); geoFocus(apNote); return; }
+    if (apAgree && !apAgree.checked) { showErr(apErr, '请勾选承诺与同意后再提交。'); return; }
+
+    applyBusy = true;
+    if (apSubmit) apSubmit.disabled = true;
+    geoLoadTextSet('正在提交申请…');
+    geoSetPage('load');
+
+    supaRpc('submit_application', {
+      p_name: name,
+      p_contact_type: type,
+      p_contact: contact,
+      p_city: city,
+      p_identity: identity,
+      p_purposes: purposes,
+      p_purpose_note: pnote,
+      p_note: note,
+      p_hp: hp
+    }).then(function (res) {
+      applyBusy = false;
+      if (apSubmit) apSubmit.disabled = false;
+      if (!res || res.ok !== true) {
+        geoSetPage('form');
+        showErr(apErr, (res && APPLY_ERR[res.error]) || '提交失败，请稍后重试。');
+        return;
+      }
+      lastApplyCode = res.code || '';
+      if (geoDoneCode) geoDoneCode.textContent = lastApplyCode;
+      resetApplyForm();
+      geoSetPage(2);
+      geoFocus(geoDoneCheck);
+    }).catch(function (e) {
+      applyBusy = false;
+      if (apSubmit) apSubmit.disabled = false;
+      geoSetPage('form');
+      showErr(apErr, (e && e.code === 'unconfigured') ? APPLY_ERR.unconfigured : netErr(e));
+    });
+  }
+
+  function doCheck() {
+    showErr(ckErr, '');
+    var code = val(ckCode);
+    var contact = val(ckContact);
+    if (!code) { showErr(ckErr, '请输入申请编号。'); geoFocus(ckCode); return; }
+    if (!contact) { showErr(ckErr, '请输入申请时填写的联系方式。'); geoFocus(ckContact); return; }
+    geoLoadTextSet('正在查询…');
+    geoSetPage('load');
+    supaRpc('check_application', { p_code: code, p_contact: contact }).then(function (res) {
+      if (!res || res.ok !== true) {
+        geoSetPage('check');
+        showErr(ckErr, (res && res.error === 'not_found') ? '未找到匹配的申请，请检查申请编号与联系方式。' : '查询失败，请稍后重试。');
+        return;
+      }
+      renderStatus(res);
+      geoSetPage('status');
+    }).catch(function (e) {
+      geoSetPage('check');
+      showErr(ckErr, netErr(e));
+    });
+  }
+
+  function mkEl(tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function mkAction(cls, text, fn) {
+    var b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'enter' + (cls ? ' ' + cls : '');
+    b.textContent = text;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function mkLink(text, fn) {
+    var b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'glink';
+    b.textContent = text;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function fmtTime(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function renderStatus(res) {
+    if (!stBody || !stFoot) return;
+    stBody.innerHTML = '';
+    stFoot.innerHTML = '';
+    var st = res.status;
+    if (stTitle) stTitle.textContent = st === 'approved' ? '审核通过' : st === 'pending' ? '审核中' : st === 'rejected' ? '未通过' : st === 'revoked' ? '访问码已失效' : '申请状态';
+
+    if (st === 'pending') {
+      stBody.appendChild(mkEl('p', 'gstatus-line', 'promise尚未审核你的申请，请耐心等待。'));
+      stBody.appendChild(mkEl('p', 'gsmall', '申请编号：' + (res.code || '') + (res.created_at ? ' · 提交于 ' + fmtTime(res.created_at) : '')));
+      stFoot.appendChild(mkAction('', '刷新状态', doCheck));
+      stFoot.appendChild(mkAction('ghost', '返回', function () { geoSetPage(1); }));
+      return;
+    }
+
+    if (st === 'approved') {
+      stBody.appendChild(mkEl('p', 'gstatus-line', '你的申请已通过审核。'));
+      stBody.appendChild(mkEl('p', 'gcodelab', '你的访问码（终身有效）'));
+      stBody.appendChild(mkEl('div', 'gcode', res.access_code || ''));
+      stBody.appendChild(mkEl('p', 'gsmall', '每次进入本站都需要填写此访问码，请妥善保存。'));
+      stFoot.appendChild(mkAction('', '用此访问码进入', function () {
+        if (vcCode) vcCode.value = res.access_code || '';
+        showErr(vcErr, '');
+        geoSetPage('code');
+        geoFocus(vcSubmit);
+      }));
+      var cp = mkAction('ghost', '复制访问码', function () { copyText(res.access_code || '', cp); });
+      stFoot.appendChild(cp);
+      var links = mkEl('div', 'glinks');
+      links.appendChild(mkLink('返回', function () { geoSetPage(1); }));
+      stFoot.appendChild(links);
+      return;
+    }
+
+    if (st === 'rejected') {
+      stBody.appendChild(mkEl('p', 'gstatus-line', '很遗憾，你的申请未通过审核。'));
+      if (res.review_note) stBody.appendChild(mkEl('p', 'gsmall', '说明：' + res.review_note));
+      stBody.appendChild(mkEl('p', 'gsmall', '申请编号：' + (res.code || '')));
+      stFoot.appendChild(mkAction('', '重新申请', function () { resetApplyForm(); geoSetPage('form'); geoFocus(apName); }));
+      stFoot.appendChild(mkAction('ghost', '返回', function () { geoSetPage(1); }));
+      return;
+    }
+
+    stBody.appendChild(mkEl('p', 'gstatus-line', '你之前获得的访问权限已被 promise撤销。'));
+    stBody.appendChild(mkEl('p', 'gsmall', '申请编号：' + (res.code || '')));
+    stFoot.appendChild(mkAction('', '重新申请', function () { resetApplyForm(); geoSetPage('form'); geoFocus(apName); }));
+    stFoot.appendChild(mkAction('ghost', '返回', function () { geoSetPage(1); }));
+  }
+
+  var verifyBusy = false;
+
+  function verifyCode() {
+    if (verifyBusy) return;
+    showErr(vcErr, '');
+    var code = (vcCode && vcCode.value ? vcCode.value : '').trim().toUpperCase();
+    if (!code) { showErr(vcErr, '请输入访问码。'); geoFocus(vcCode); return; }
+    verifyBusy = true;
+    if (vcSubmit) vcSubmit.disabled = true;
+    geoLoadTextSet('正在验证访问码…');
+    geoSetPage('load');
+    supaRpc('verify_access_code', { p_code: code }).then(function (res) {
+      verifyBusy = false;
+      if (vcSubmit) vcSubmit.disabled = false;
+      if (res === true) {
+        geoSetPage('pass');
+        geoFocus(geoPassOk);
+      } else {
+        geoSetPage('code');
+        showErr(vcErr, '访问码无效或已失效，请检查后重试。');
+        geoFocus(vcCode);
+      }
+    }).catch(function (e) {
+      verifyBusy = false;
+      if (vcSubmit) vcSubmit.disabled = false;
+      geoSetPage('code');
+      showErr(vcErr, netErr(e));
+    });
+  }
+
+  function copyText(text, btn) {
+    text = String(text || '');
+    var old = btn ? btn.textContent : '';
+    function done(ok) {
+      if (!btn) return;
+      btn.textContent = ok ? '已复制' : '复制失败';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = doc.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      doc.body.appendChild(ta);
+      ta.select();
+      var ok = doc.execCommand('copy');
+      doc.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function setBanned(on, msg) {
     banned = !!on;
     if (!banText) return;
     if (banned) {
+      if (msg) banText.textContent = msg;
       banText.hidden = false;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { banText.classList.add('is-on'); });
@@ -798,7 +1318,6 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
 
   function showGeoModal() {
     if (!geoModal) return;
-    if (geoLoadTimer) { clearTimeout(geoLoadTimer); geoLoadTimer = 0; }
     geoSetPage(1);
     geoModal.hidden = false;
     requestAnimationFrame(function () {
@@ -809,11 +1328,9 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
 
   function closeGeoModal() {
     if (!geoModal || geoModal.hidden) return;
-    if (geoLoadTimer) { clearTimeout(geoLoadTimer); geoLoadTimer = 0; }
     geoModal.classList.remove('is-open');
     later(function () { geoModal.hidden = true; }, 380);
   }
-
   function endSplash() {
     if (done) return;
     done = true;
@@ -866,10 +1383,59 @@ body.is-ready .replay{opacity:1;transform:none;pointer-events:auto}
   });
   if (geoQuit) geoQuit.addEventListener('click', function () {
     closeGeoModal();
-    setBanned(true);
+    setBanned(true, '你被禁止访问');
   });
-  if (geoApply) geoApply.addEventListener('click', geoApplyNow);
-  if (geoPage2Ok) geoPage2Ok.addEventListener('click', closeGeoModal);
+  if (geoApply) geoApply.addEventListener('click', function () {
+    showErr(apErr, '');
+    geoSetPage('form');
+    geoFocus(apName);
+  });
+  if (geoGoCode) geoGoCode.addEventListener('click', function () {
+    showErr(vcErr, '');
+    geoSetPage('code');
+    geoFocus(vcCode);
+  });
+  if (geoGoCheck) geoGoCheck.addEventListener('click', function () {
+    showErr(ckErr, '');
+    geoSetPage('check');
+    geoFocus(ckCode);
+  });
+  if (apSubmit) apSubmit.addEventListener('click', submitApply);
+  if (apBack) apBack.addEventListener('click', function () { geoSetPage(1); });
+  if (ckSubmit) ckSubmit.addEventListener('click', doCheck);
+  if (ckBack) ckBack.addEventListener('click', function () { geoSetPage(1); });
+  if (vcSubmit) vcSubmit.addEventListener('click', verifyCode);
+  if (vcBack) vcBack.addEventListener('click', function () { geoSetPage(1); });
+  if (vcGoApply) vcGoApply.addEventListener('click', function () {
+    showErr(apErr, '');
+    geoSetPage('form');
+    geoFocus(apName);
+  });
+  if (geoDoneCheck) geoDoneCheck.addEventListener('click', function () {
+    if (ckCode) ckCode.value = lastApplyCode;
+    showErr(ckErr, '');
+    geoSetPage('check');
+    geoFocus(ckContact);
+  });
+  if (geoDoneOk) geoDoneOk.addEventListener('click', function () {
+    closeGeoModal();
+    setBanned(true, '申请已提交，请等待审核');
+  });
+  if (geoPassOk) geoPassOk.addEventListener('click', closeGeoModal);
+
+  var ctRadios = doc.querySelectorAll('input[name="ap-ctype"]');
+  for (var ci = 0; ci < ctRadios.length; ci++) ctRadios[ci].addEventListener('change', syncCType);
+  syncCType();
+
+  if (vcCode) vcCode.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); verifyCode(); }
+  });
+  if (ckCode) ckCode.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); doCheck(); }
+  });
+  if (ckContact) ckContact.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); doCheck(); }
+  });
   cardScroll.addEventListener('scroll', syncGate, { passive: true });
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function (ev) { reduced = ev.matches; });
