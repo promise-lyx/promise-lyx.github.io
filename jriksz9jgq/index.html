@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1115">
+<title>审核台</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a20;
+    --card2: #1d2129;
+    --line: #2a2f3a;
+    --text: #e8e6e1;
+    --muted: #9aa0aa;
+    --accent: #d8b06a;
+    --green: #6fbf8e;
+    --red: #e07a7a;
+    --blue: #8fb2ee;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 15px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    padding: 18px 14px 60px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--card2);
+    color: var(--text); border-radius: 8px; padding: 8px 14px; font-size: 14px;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+  .btn.ok { background: rgba(111,191,142,.16); border-color: rgba(111,191,142,.5); color: var(--green); }
+  .btn.bad { background: rgba(224,122,122,.14); border-color: rgba(224,122,122,.45); color: var(--red); }
+  .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 7px; }
+  .btn.link { background: none; border: none; color: var(--accent); padding: 4px; font-size: 13px; }
+  input, textarea {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 44px; }
+  .err { color: var(--red); font-size: 13px; margin: 8px 0 0; }
+  .msg { color: var(--green); font-size: 13px; margin: 0 0 10px; word-break: break-all; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .4px; }
+
+  #login-view { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px; margin-top: 8vh; }
+  #login-view h2 { margin: 0 0 6px; font-size: 17px; }
+  #login-view p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  #login-view input { margin-bottom: 12px; }
+  #login-view .btn { width: 100%; padding: 11px; }
+
+  #main-view { margin-top: 4px; }
+  #stats { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #tabs .tab {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 13px;
+  }
+  #tabs .tab.on { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+  #tabs .tab .n { opacity: .75; font-weight: 400; margin-left: 3px; }
+
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 12px; }
+  .item .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .badge.pending { color: var(--accent); border-color: rgba(216,176,106,.5); background: rgba(216,176,106,.1); }
+  .badge.approved { color: var(--green); border-color: rgba(111,191,142,.5); background: rgba(111,191,142,.12); }
+  .badge.rejected { color: var(--red); border-color: rgba(224,122,122,.45); background: rgba(224,122,122,.1); }
+  .badge.revoked { color: var(--muted); border-color: var(--line); background: rgba(154,160,170,.1); }
+  .item .code { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .item .name { font-size: 16px; font-weight: 600; margin: 2px 0 2px; }
+  .item .contact { font-size: 13px; color: var(--muted); word-break: break-all; }
+  .item .rows { margin-top: 8px; display: grid; gap: 4px; font-size: 13.5px; }
+  .item .row { word-break: break-word; }
+  .item .row b { color: var(--muted); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; }
+  .chip { font-size: 12px; color: var(--text); background: var(--card2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 6px; }
+  .quote { border-left: 2px solid var(--line); padding: 2px 0 2px 9px; margin: 3px 0; color: var(--text); font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+  .access {
+    margin-top: 9px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(111,191,142,.08); border: 1px dashed rgba(111,191,142,.45);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .access .lab { font-size: 12px; color: var(--green); }
+  .access .val { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .access .btn { margin-left: auto; }
+  .revnote { font-size: 13px; color: var(--muted); margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+  .revnote b { color: var(--muted); font-weight: 500; }
+  .acts { margin-top: 11px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .acts textarea { min-height: 40px; margin-bottom: 8px; font-size: 13.5px; }
+  .acts .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px; }
+  .loading { text-align: center; color: var(--muted); padding: 24px 0; font-size: 14px; }
+  #logout, #refresh { padding: 6px 11px; font-size: 13px; }
+  @media (max-width: 400px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    .item .code { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>审核台</h1>
+      <div class="sub" id="hdr-sub">promise-lyx.github.io · 仅限本人使用</div>
+    </div>
+    <div id="who" hidden>
+      <button class="btn" id="refresh" type="button">刷新</button>
+      <button class="btn" id="logout" type="button">退出</button>
+    </div>
+  </header>
+
+  <section id="login-view">
+    <h2>请输入管理口令</h2>
+    <p>口令在 supabase-v9.sql 里设置，只保存在本设备浏览器本次会话中。</p>
+    <input id="pw" type="password" autocomplete="off" placeholder="管理口令" aria-label="管理口令">
+    <button class="btn primary" id="login-btn" type="button">进入审核台</button>
+    <p class="err" id="login-err" role="alert" hidden></p>
+  </section>
+
+  <section id="main-view" hidden>
+    <div id="stats"></div>
+    <nav id="tabs" aria-label="按状态筛选"></nav>
+    <p class="msg" id="op-msg" role="status" hidden></p>
+    <div id="list"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ⚠️ 这里填 Supabase 的配置（和站点 index.html 里填同一份）
+  var SUPA_URL = 'https://ffaveinoxyhvrkhyqeef.supabase.co';
+  var SUPA_KEY = 'sb_publishable_ubSqhuWLvBYVJr5iaeNpFA_sYXPAQpb';
+
+  var STORE_KEY = 'promise_admin_v9';
+  var doc = document;
+  var q = function (s) { return doc.querySelector(s); };
+  var loginView = q('#login-view');
+  var mainView = q('#main-view');
+  var pw = q('#pw');
+  var loginBtn = q('#login-btn');
+  var loginErr = q('#login-err');
+  var who = q('#who');
+  var stats = q('#stats');
+  var tabs = q('#tabs');
+  var list = q('#list');
+  var opMsg = q('#op-msg');
+  var refreshBtn = q('#refresh');
+  var logoutBtn = q('#logout');
+
+  var adminKey = '';
+  var statusFilter = '';
+  var items = [];
+  var loginBusy = false;
+  var actBusy = false;
+  var msgTimer = 0;
+
+  var ST_LABEL = { pending: '待审核', approved: '已通过', rejected: '未通过', revoked: '已撤销' };
+  var CT_LABEL = { google: '谷歌邮箱', qq: 'QQ号', wechat: '微信号' };
+  var TABS = [
+    { v: '', t: '全部' },
+    { v: 'pending', t: '待审核' },
+    { v: 'approved', t: '已通过' },
+    { v: 'rejected', t: '未通过' },
+    { v: 'revoked', t: '已撤销' }
+  ];
+
+  function errText(code) {
+    if (code === 'unauthorized') return '口令错误或已失效，请重新登录。';
+    if (code === 'not_found') return '未找到该申请。';
+    if (code === 'invalid_state') return '当前状态不允许此操作。';
+    if (code === 'note_too_long') return '备注不能超过 200 字。';
+    if (code === 'invalid_action') return '不支持的操作。';
+    if (code === 'failed') return '操作失败，请稍后重试。';
+    if (code === 'unconfigured') return '尚未填写 SUPA_URL / SUPA_KEY（见页面源码顶部）。';
+    if (code === 'http') return '服务异常，请稍后重试。';
+    return '网络异常，请稍后重试。';
+  }
+
+  function rpc(fn, body) {
+    if (!SUPA_URL || !SUPA_KEY) return Promise.reject({ code: 'unconfigured' });
+    var base = String(SUPA_URL).replace(/\/+$/, '');
+    return fetch(base + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (!r.ok) throw { code: 'http', status: r.status };
+      return r.json();
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function fmt(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function showLogin() {
+    adminKey = '';
+    mainView.hidden = true;
+    who.hidden = true;
+    loginView.hidden = false;
+    setTimeout(function () { try { pw.focus(); } catch (e) {} }, 60);
+  }
+
+  function showMain() {
+    loginView.hidden = true;
+    mainView.hidden = false;
+    who.hidden = false;
+  }
+
+  function loginErrShow(text) {
+    loginErr.textContent = text || '';
+    loginErr.hidden = !text;
+  }
+
+  function opShow(text, isErr) {
+    opMsg.textContent = text || '';
+    opMsg.style.color = isErr ? 'var(--red)' : 'var(--green)';
+    opMsg.hidden = !text;
+    if (msgTimer) clearTimeout(msgTimer);
+    if (text) msgTimer = setTimeout(function () { opMsg.hidden = true; }, 6000);
+  }
+
+  function renderTabs() {
+    tabs.innerHTML = '';
+    for (var i = 0; i < TABS.length; i++) {
+      var t = TABS[i];
+      var b = el('button', 'tab' + (statusFilter === t.v ? ' on' : ''), t.t);
+      b.type = 'button';
+      b.setAttribute('data-v', t.v);
+      b.addEventListener('click', function () {
+        statusFilter = this.getAttribute('data-v');
+        renderTabs();
+        loadList(false);
+      });
+      tabs.appendChild(b);
+    }
+  }
+
+  function copyText(text, btn) {
+    text = String(text || '');
+    var old = btn ? btn.textContent : '';
+    function done(ok) {
+      if (!btn) return;
+      btn.textContent = ok ? '已复制' : '复制失败';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = doc.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      doc.body.appendChild(ta);
+      ta.select();
+      var ok = doc.execCommand('copy');
+      doc.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function setCardBusy(card, on) {
+    var bs = card.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = on;
+  }
+
+  function doAction(code, action, note, card, btn) {
+    if (actBusy) return;
+    if (action === 'revoke' && btn.getAttribute('data-armed') !== '1') {
+      btn.setAttribute('data-armed', '1');
+      btn.textContent = '确认撤销？';
+      setTimeout(function () {
+        if (btn.getAttribute('data-armed') === '1') {
+          btn.setAttribute('data-armed', '0');
+          btn.textContent = '撤销访问码';
+        }
+      }, 3000);
+      return;
+    }
+    note = String(note || '').trim();
+    if (note.length > 200) { opShow('备注不能超过 200 字。', true); return; }
+    actBusy = true;
+    setCardBusy(card, true);
+    rpc('admin_review_application', {
+      p_admin: adminKey,
+      p_code: code,
+      p_action: action,
+      p_note: note
+    }).then(function (res) {
+      actBusy = false;
+      setCardBusy(card, false);
+      if (!res || res.ok !== true) {
+        var ec = res && res.error;
+        if (ec === 'unauthorized') { try { sessionStorage.removeItem(STORE_KEY); } catch (e) {} showLogin(); loginErrShow(errText(ec)); return; }
+        opShow(errText(ec), true);
+        return;
+      }
+      var m;
+      if (action === 'approve') m = '已通过 ' + code + '，访问码：' + (res.access_code || '');
+      else if (action === 'reject') m = '已标记为未通过：' + code;
+      else m = '已撤销访问码：' + code;
+      loadList(true, m);
+    }).catch(function (e) {
+      actBusy = false;
+      setCardBusy(card, false);
+      opShow(errText(e && e.code), true);
+    });
+  }
+
+  function renderList() {
+    list.innerHTML = '';
+    if (!items.length) {
+      list.appendChild(el('div', 'empty', '暂无申请记录。'));
+      return;
+    }
+    for (var i = 0; i < items.length; i++) {
+      list.appendChild(renderItem(items[i]));
+    }
+  }
+
+  function renderItem(r) {
+    var card = el('article', 'item');
+
+    var top = el('div', 'top');
+    top.appendChild(el('span', 'badge ' + r.status, ST_LABEL[r.status] || r.status));
+    top.appendChild(el('span', 'code mono', r.code));
+    card.appendChild(top);
+
+    card.appendChild(el('div', 'name', r.name));
+    var ct = el('div', 'contact');
+    ct.textContent = '联系方式（' + (CT_LABEL[r.contact_type] || r.contact_type) + '）：' + r.contact;
+    card.appendChild(ct);
+
+    var rows = el('div', 'rows');
+    if (r.city) {
+      var rc = el('div', 'row');
+      rc.appendChild(el('b', '', '所在城市：'));
+      rc.appendChild(doc.createTextNode(r.city));
+      rows.appendChild(rc);
+    }
+    if (r.identity_text) {
+      var ri = el('div', 'row');
+      ri.appendChild(el('b', '', '身份：'));
+      ri.appendChild(doc.createTextNode(r.identity_text));
+      rows.appendChild(ri);
+    }
+    if (r.purposes && r.purposes.length) {
+      var rp = el('div', 'row');
+      rp.appendChild(el('b', '', '访问目的（勾选）：'));
+      var chips = el('div', 'chips');
+      for (var i = 0; i < r.purposes.length; i++) chips.appendChild(el('span', 'chip', r.purposes[i]));
+      rp.appendChild(chips);
+      rows.appendChild(rp);
+    }
+    var rn = el('div', 'row');
+    rn.appendChild(el('b', '', '本人的话：'));
+    var qn = el('div', 'quote', r.purpose_note || '');
+    rn.appendChild(qn);
+    rows.appendChild(rn);
+    if (r.note) {
+      var rx = el('div', 'row');
+      rx.appendChild(el('b', '', '补充说明：'));
+      rx.appendChild(el('div', 'quote', r.note));
+      rows.appendChild(rx);
+    }
+    var rt = el('div', 'row muted', '提交于 ' + fmt(r.created_at) + (r.reviewed_at ? ' · 审核于 ' + fmt(r.reviewed_at) : ''));
+    rows.appendChild(rt);
+    card.appendChild(rows);
+
+    if (r.access_code) {
+      var ac = el('div', 'access');
+      ac.appendChild(el('span', 'lab', '访问码（终身有效）'));
+      ac.appendChild(el('span', 'val mono', r.access_code));
+      var cb = el('button', 'btn small', '复制');
+      cb.type = 'button';
+      cb.addEventListener('click', function () { copyText(r.access_code, this); });
+      ac.appendChild(cb);
+      card.appendChild(ac);
+    }
+
+    if (r.review_note) {
+      var rv = el('div', 'revnote');
+      rv.appendChild(el('b', '', '审核备注：'));
+      rv.appendChild(doc.createTextNode(r.review_note));
+      card.appendChild(rv);
+    }
+
+    if (r.status === 'pending' || r.status === 'rejected' || r.status === 'approved') {
+      var acts = el('div', 'acts');
+      var ta = doc.createElement('textarea');
+      ta.maxLength = 200;
+      ta.placeholder = '审核备注（选填，会显示给申请人，≤200字）';
+      ta.setAttribute('aria-label', '审核备注');
+      acts.appendChild(ta);
+      var btns = el('div', 'btns');
+
+      if (r.status === 'pending' || r.status === 'rejected') {
+        var okb = el('button', 'btn small ok', '通过并生成访问码');
+        okb.type = 'button';
+        okb.addEventListener('click', function () { doAction(r.code, 'approve', ta.value, card, okb); });
+        btns.appendChild(okb);
+      }
+      if (r.status === 'pending' || r.status === 'approved') {
+        var nob = el('button', 'btn small bad', '未通过');
+        nob.type = 'button';
+        nob.addEventListener('click', function () { doAction(r.code, 'reject', ta.value, card, nob); });
+        btns.appendChild(nob);
+      }
+      if (r.status === 'approved') {
+        var rvb = el('button', 'btn small bad', '撤销访问码');
+        rvb.type = 'button';
+        rvb.addEventListener('click', function () { doAction(r.code, 'revoke', ta.value, card, rvb); });
+        btns.appendChild(rvb);
+      }
+      acts.appendChild(btns);
+      card.appendChild(acts);
+    }
+
+    return card;
+  }
+
+  function loadList(keepMsg, showText) {
+    if (!adminKey) { showLogin(); return; }
+    list.innerHTML = '';
+    list.appendChild(el('div', 'loading', '加载中…'));
+    rpc('admin_list_applications', {
+      p_admin: adminKey,
+      p_status: statusFilter || null,
+      p_limit: 200
+    }).then(function (res) {
+      if (!res || res.ok !== true) {
+        if (res && res.error === 'unauthorized') {
+          try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+          showLogin();
+          loginErrShow('口令不正确或已失效。');
+          return;
+        }
+        list.innerHTML = '';
+        list.appendChild(el('div', 'empty', errText(res && res.error)));
+        return;
+      }
+      items = res.items || [];
+      stats.textContent = '当前显示 ' + items.length + ' 条' + (statusFilter ? '（' + (ST_LABEL[statusFilter] || statusFilter) + '）' : '');
+      renderTabs();
+      renderList();
+      showMain();
+      if (showText) opShow(showText, false);
+      else if (!keepMsg) opShow('', false);
+    }).catch(function (e) {
+      list.innerHTML = '';
+      list.appendChild(el('div', 'empty', errText(e && e.code)));
+    });
+  }
+
+  function doLogin() {
+    if (loginBusy) return;
+    var k = String(pw.value || '').trim();
+    if (!k) { loginErrShow('请输入口令。'); pw.focus(); return; }
+    if (!SUPA_URL || !SUPA_KEY) {
+      loginErrShow('尚未填写 SUPA_URL / SUPA_KEY（见页面源码顶部）。');
+      return;
+    }
+    loginBusy = true;
+    loginBtn.disabled = true;
+    loginErrShow('');
+    rpc('admin_list_applications', { p_admin: k, p_status: null, p_limit: 10 }).then(function (res) {
+      loginBusy = false;
+      loginBtn.disabled = false;
+      if (res && res.ok === true) {
+        adminKey = k;
+        try { sessionStorage.setItem(STORE_KEY, k); } catch (e) {}
+        pw.value = '';
+        showMain();
+        renderTabs();
+        loadList(false);
+      } else if (res && res.error === 'unauthorized') {
+        loginErrShow('口令不正确。');
+        try { pw.select(); } catch (e) {}
+      } else {
+        loginErrShow('登录失败：' + errText(res && res.error));
+      }
+    }).catch(function (e) {
+      loginBusy = false;
+      loginBtn.disabled = false;
+      loginErrShow('登录失败：' + errText(e && e.code));
+    });
+  }
+
+  loginBtn.addEventListener('click', doLogin);
+  pw.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); }
+  });
+  refreshBtn.addEventListener('click', function () { loadList(false); });
+  logoutBtn.addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+    opShow('', false);
+    showLogin();
+    loginErrShow('');
+  });
+
+  // 初始：尝试恢复本次会话里的口令
+  try {
+    var saved = sessionStorage.getItem(STORE_KEY);
+    if (saved) {
+      adminKey = saved;
+      showMain();
+      renderTabs();
+      loadList(false);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
