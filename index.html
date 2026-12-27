@@ -20,6 +20,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fff}
+html,body{overscroll-behavior-y:contain}
 body{
   color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -389,6 +390,46 @@ body{
 .gsmall{margin:0 !important;font-size:12px !important;line-height:1.7 !important;color:#8f8f88 !important;text-indent:0 !important;text-align:center !important}
 .gstatus-line{margin:0 0 10px !important;font-size:13px !important;line-height:1.7 !important;color:#55554f !important;text-indent:0 !important;text-align:center !important}
 
+/* ---------- 下拉刷新（v11） ---------- */
+.ptr{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#041547;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity .26s ease;
+}
+.ptr.is-on{display:block}
+.ptr.is-drag{transition:none}
+.ptr.is-load{opacity:1}
+.ptr-art{position:absolute;inset:0}
+.ptr-img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 50%;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.ptr-ring{
+  position:absolute;
+  left:0;
+  top:0;
+  width:64px;
+  height:64px;
+  border:3px solid rgba(255,255,255,.26);
+  border-top-color:#fff;
+  border-radius:50%;
+  pointer-events:none;
+  will-change:transform;
+}
+.ptr.is-load .ptr-ring{animation:ptrspin .92s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+
 /* ---------- 降低动态效果 ---------- */
 @media (prefers-reduced-motion: reduce){
   .splash,.page,.inkfin,.nibwrap{transition:none}
@@ -398,6 +439,8 @@ body{
   .gspin{animation:none}
   .ban{transition:none}
   .ctype span{transition:none}
+  .ptr,.ptr-ring{transition:none}
+  .ptr.is-load .ptr-ring{animation:none}
 }
 </style>
 </head>
@@ -603,6 +646,12 @@ body{
         <button class="enter" id="geo-pass-ok" type="button">进入网站</button>
       </div>
     </div>
+  </div>
+</div>
+<div class="ptr" id="ptr" role="status" aria-live="polite" aria-label="正在刷新">
+  <div class="ptr-art">
+    <img class="ptr-img" id="ptr-img" src="assets/refresh-art.jpg" alt="" decoding="async">
+    <span class="ptr-ring" id="ptr-ring" aria-hidden="true"></span>
   </div>
 </div>
 <script>
@@ -1407,10 +1456,146 @@ body{
     if (ev.key === 'Enter') { ev.preventDefault(); doCheck(); }
   });
   cardScroll.addEventListener('scroll', syncGate, { passive: true });
+
+  /* ---- 下拉刷新：2027 下方转圈（v11） ---- */
+  var ptr = doc.getElementById('ptr');
+  var ptrRing = doc.getElementById('ptr-ring');
+  var ptrImg = doc.getElementById('ptr-img');
+  var PTR_THRESH = 72, PTR_MAX = 150, PTR_HOLD = 1500;
+  var ptrBusy = false, ptrTimer = 0, ptrAcc = 0, ptrAccT = 0;
+  var pull = { on: false, sy: 0, d: 0 };
+
+  /* 原图 2752×1372：「2027」下缘 y=1029，环心定在 y=1131、直径108 */
+  function placeRing() {
+    if (!ptr || !ptrRing || !ptrImg) return;
+    var w = ptr.clientWidth, h = ptr.clientHeight;
+    if (!w || !h) return;
+    var iw = ptrImg.naturalWidth || 2752, ih = ptrImg.naturalHeight || 1372;
+    var sc = Math.max(w / iw, h / ih);
+    var dw = iw * sc, dh = ih * sc;
+    var ox = (w - dw) / 2, oy = (h - dh) / 2;
+    var d = Math.round(dh * 0.0787);
+    if (d < 18) d = 18;
+    var cx = ox + dw * (1378 / 2752), cy = oy + dh * (1131 / 1372);
+    ptrRing.style.width = d + 'px';
+    ptrRing.style.height = d + 'px';
+    ptrRing.style.borderWidth = Math.max(2, Math.round(d * 0.11)) + 'px';
+    ptrRing.style.left = Math.round(cx - d / 2) + 'px';
+    ptrRing.style.top = Math.round(cy - d / 2) + 'px';
+  }
+
+  function ptrShow(p) {
+    if (!ptr || !ptrRing) return;
+    if (!ptr.classList.contains('is-on')) {
+      ptr.classList.add('is-on', 'is-drag');
+      placeRing();
+    }
+    ptr.style.opacity = (0.12 + 0.88 * p).toFixed(3);
+    ptrRing.style.transform = 'rotate(' + Math.round(p * 360) + 'deg)';
+  }
+
+  function ptrHide() {
+    if (!ptr) return;
+    ptr.classList.remove('is-on', 'is-drag', 'is-load');
+    ptr.style.opacity = '';
+    if (ptrRing) ptrRing.style.transform = '';
+  }
+
+  function ptrRetreat() {
+    if (!ptr || !ptr.classList.contains('is-on') || ptr.classList.contains('is-load')) return;
+    if (reduced) { ptrHide(); return; }
+    ptr.classList.remove('is-drag');
+    ptr.style.opacity = '0';
+    setTimeout(function () {
+      if (!ptr.classList.contains('is-load')) ptrHide();
+    }, 280);
+  }
+
+  function ptrStart() {
+    if (ptrBusy || !ptr) return;
+    ptrBusy = true;
+    ptr.classList.remove('is-drag');
+    ptr.classList.add('is-load');
+    ptr.style.opacity = '';
+    if (ptrRing) ptrRing.style.transform = '';
+    placeRing();
+    clearTimeout(ptrTimer);
+    ptrTimer = setTimeout(ptrEnd, PTR_HOLD);
+  }
+
+  function ptrEnd() {
+    clearTimeout(ptrTimer);
+    if (!ptr) return;
+    ptr.classList.remove('is-load');
+    ptrTimer = setTimeout(function () {
+      ptrHide();
+      ptrBusy = false;
+      ptrTimer = 0;
+    }, reduced ? 0 : 300);
+  }
+
+  function pullCan() {
+    if (ptrBusy || !ptr || !cardScroll) return false;
+    if (modal.hidden) return false;
+    return cardScroll.scrollTop <= 0;
+  }
+
+  cardScroll.addEventListener('touchstart', function (ev) {
+    if (ev.touches.length !== 1) return;
+    if (!pullCan()) return;
+    pull.on = true;
+    pull.sy = ev.touches[0].clientY;
+    pull.d = 0;
+  }, { passive: true });
+
+  cardScroll.addEventListener('touchmove', function (ev) {
+    if (!pull.on || ptrBusy) return;
+    var d = ev.touches[0].clientY - pull.sy;
+    if (d <= 0) {
+      if (pull.d > 0) { pull.d = 0; ptrRetreat(); }
+      return;
+    }
+    if (cardScroll.scrollTop > 0) { pull.on = false; pull.d = 0; ptrRetreat(); return; }
+    if (ev.cancelable) ev.preventDefault();
+    pull.d = Math.min(d * 0.6, PTR_MAX);
+    ptrShow(Math.min(1, pull.d / PTR_THRESH));
+  }, { passive: false });
+
+  cardScroll.addEventListener('touchend', function () {
+    if (!pull.on) return;
+    pull.on = false;
+    var d = pull.d;
+    pull.d = 0;
+    if (d >= PTR_THRESH) ptrStart(); else ptrRetreat();
+  }, { passive: true });
+
+  cardScroll.addEventListener('touchcancel', function () {
+    if (!pull.on) return;
+    pull.on = false;
+    pull.d = 0;
+    ptrRetreat();
+  }, { passive: true });
+
+  cardScroll.addEventListener('wheel', function (ev) {
+    if (!pullCan()) { ptrAcc = 0; clearTimeout(ptrAccT); return; }
+    if (ev.deltaY >= 0) {
+      if (ptrAcc > 0) { ptrAcc = 0; clearTimeout(ptrAccT); ptrRetreat(); }
+      return;
+    }
+    ptrAcc = Math.min(ptrAcc - ev.deltaY, PTR_MAX);
+    ptrShow(Math.min(1, ptrAcc / PTR_THRESH));
+    clearTimeout(ptrAccT);
+    ptrAccT = setTimeout(function () {
+      var d = ptrAcc;
+      ptrAcc = 0;
+      if (d >= PTR_THRESH) ptrStart(); else ptrRetreat();
+    }, 140);
+  }, { passive: true });
+
   if (mq && mq.addEventListener) {
     mq.addEventListener('change', function (ev) { reduced = ev.matches; });
   }
-  window.addEventListener('resize', function () { sizeNib(); syncGate(); });
+  window.addEventListener('resize', function () { sizeNib(); syncGate(); if (ptr && ptr.classList.contains('is-on')) placeRing(); });
 
   detectGeo();
 
