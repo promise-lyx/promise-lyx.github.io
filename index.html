@@ -492,6 +492,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .hnav-ic{display:block;flex:none;width:clamp(24px,6.4vw,26px);height:clamp(24px,6.4vw,26px)}
 .hnav-ic svg{display:block;width:100%;height:100%}
 .hnav-tx{display:block}
+.hnav-it[data-p="res"] .hnav-tx{white-space:normal;word-break:keep-all;line-height:1.25}
 
 @media (min-width:1000px){
   .hnav{gap:clamp(18px,6.6vh,62px)}
@@ -810,11 +811,15 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 
 <div class="home" id="home" aria-hidden="true">
   <nav class="hnav" aria-label="栏目导航">
-    <button class="hnav-it is-on" type="button" data-p="app" aria-current="page">
-      <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg></span>
-      <span class="hnav-tx">APP</span>
+    <button class="hnav-it is-on" type="button" data-p="article" aria-current="page">
+      <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15.5" rx="2.5"/><rect x="6.2" y="8" width="4.6" height="8.6" rx="1.1" fill="currentColor" stroke="none"/><path d="M13.6 8.7h4.9M13.6 12h4.9M13.6 15.3h4.9"/></svg></span>
+      <span class="hnav-tx">文章资讯</span>
     </button>
     <button class="hnav-it" type="button" data-p="res">
+      <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg></span>
+      <span class="hnav-tx">国际互联网<wbr>与安全</span>
+    </button>
+    <button class="hnav-it" type="button" data-p="share">
       <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="18" cy="18.5" r="2.4" fill="currentColor" stroke="none"/><path d="M8.1 10.8 15.9 6.7M8.1 13.2l7.8 4.1"/></svg></span>
       <span class="hnav-tx">资源分享</span>
     </button>
@@ -826,24 +831,20 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
       <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396"/></svg></span>
       <span class="hnav-tx">安卓系统教程</span>
     </button>
-    <button class="hnav-it" type="button" data-p="article">
-      <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15.5" rx="2.5"/><rect x="6.2" y="8" width="4.6" height="8.6" rx="1.1" fill="currentColor" stroke="none"/><path d="M13.6 8.7h4.9M13.6 12h4.9M13.6 15.3h4.9"/></svg></span>
-      <span class="hnav-tx">文章资讯</span>
-    </button>
     <button class="hnav-it" type="button" data-p="profile">
       <span class="hnav-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 20.2c0-3.73.6-6.2 8-6.2s8 2.47 8 6.2V21H4z"/></svg></span>
-      <span class="hnav-tx">promise资料</span>
+      <span class="hnav-tx">关于promise</span>
     </button>
   </nav>
 
   <div class="hmain" id="hmain">
-    <section class="hpage is-on" data-p="app" aria-labelledby="hp-t-app">
+    <section class="hpage is-on" data-p="article" aria-labelledby="hp-t-article">
       <div class="hinner">
         <p class="hno"><span class="hno-n">01</span><span class="hno-o">/ 06</span></p>
-        <h2 class="ht" id="hp-t-app">APP</h2>
-        <p class="hen">Applications</p>
+        <h2 class="ht" id="hp-t-article">文章资讯</h2>
+        <p class="hen">Articles</p>
         <span class="hrule" aria-hidden="true"></span>
-        <p class="hdesc">promise的应用程序与常用工具，都会陆续整理在这里。</p>
+        <p class="hdesc">promise的文章与资讯，都会陆续更新在这里。</p>
         <p class="hsoon"><i aria-hidden="true"></i>内容整理中 · 敬请期待</p>
       </div>
     </section>
@@ -851,7 +852,18 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
     <section class="hpage" data-p="res" aria-labelledby="hp-t-res" hidden>
       <div class="hinner">
         <p class="hno"><span class="hno-n">02</span><span class="hno-o">/ 06</span></p>
-        <h2 class="ht" id="hp-t-res">资源分享</h2>
+        <h2 class="ht" id="hp-t-res">国际互联网与安全</h2>
+        <p class="hen">Internet &amp; Security</p>
+        <span class="hrule" aria-hidden="true"></span>
+        <p class="hdesc">国际互联网与网络安全的知识、工具与资讯，都会陆续整理在这里。</p>
+        <p class="hsoon"><i aria-hidden="true"></i>内容整理中 · 敬请期待</p>
+      </div>
+    </section>
+
+    <section class="hpage" data-p="share" aria-labelledby="hp-t-share" hidden>
+      <div class="hinner">
+        <p class="hno"><span class="hno-n">03</span><span class="hno-o">/ 06</span></p>
+        <h2 class="ht" id="hp-t-share">资源分享</h2>
         <p class="hen">Resources</p>
         <span class="hrule" aria-hidden="true"></span>
         <p class="hdesc">整理好的实用资源。网站、工具与素材，都会陆续分享在这里。</p>
@@ -861,7 +873,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 
     <section class="hpage" data-p="apple" aria-labelledby="hp-t-apple" hidden>
       <div class="hinner">
-        <p class="hno"><span class="hno-n">03</span><span class="hno-o">/ 06</span></p>
+        <p class="hno"><span class="hno-n">04</span><span class="hno-o">/ 06</span></p>
         <h2 class="ht" id="hp-t-apple">苹果系统教程</h2>
         <p class="hen">Apple Tutorials</p>
         <span class="hrule" aria-hidden="true"></span>
@@ -872,7 +884,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 
     <section class="hpage" data-p="android" aria-labelledby="hp-t-android" hidden>
       <div class="hinner">
-        <p class="hno"><span class="hno-n">04</span><span class="hno-o">/ 06</span></p>
+        <p class="hno"><span class="hno-n">05</span><span class="hno-o">/ 06</span></p>
         <h2 class="ht" id="hp-t-android">安卓系统教程</h2>
         <p class="hen">Android Tutorials</p>
         <span class="hrule" aria-hidden="true"></span>
@@ -881,21 +893,10 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
       </div>
     </section>
 
-    <section class="hpage" data-p="article" aria-labelledby="hp-t-article" hidden>
-      <div class="hinner">
-        <p class="hno"><span class="hno-n">05</span><span class="hno-o">/ 06</span></p>
-        <h2 class="ht" id="hp-t-article">文章资讯</h2>
-        <p class="hen">Articles</p>
-        <span class="hrule" aria-hidden="true"></span>
-        <p class="hdesc">promise的文章与资讯，都会陆续更新在这里。</p>
-        <p class="hsoon"><i aria-hidden="true"></i>内容整理中 · 敬请期待</p>
-      </div>
-    </section>
-
     <section class="hpage" data-p="profile" aria-labelledby="hp-t-profile" hidden>
       <div class="hinner">
         <p class="hno"><span class="hno-n">06</span><span class="hno-o">/ 06</span></p>
-        <h2 class="ht" id="hp-t-profile">promise资料</h2>
+        <h2 class="ht" id="hp-t-profile">关于promise</h2>
         <p class="hen">About Promise</p>
         <span class="hrule" aria-hidden="true"></span>
         <p class="hdesc">关于promise的资料与介绍。</p>
