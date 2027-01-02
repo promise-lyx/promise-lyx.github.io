@@ -612,9 +612,11 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .np-list{margin:0}
 .np-item{margin:0}
 .np-item + .np-item{margin-top:clamp(10px,2.6vw,26px);padding-top:clamp(22px,5.6vw,46px);border-top:1px solid #111}
-.np-fig{display:block;width:100%;margin:0;aspect-ratio:17 / 24;overflow:hidden;background:#e8effb}
-.np-fig svg{display:block;width:100%;height:100%}
-.np-img{display:block;width:100%;height:100%;object-fit:cover}
+/* ---------- v24：封面图按原比例完整显示（左右贴边、不裁切） ---------- */
+.np-fig{display:block;width:100%;margin:0;overflow:hidden;background:#e8effb}
+.np-fig:empty{aspect-ratio:17 / 24}
+.np-fig svg{display:block;width:100%;height:auto}
+.np-img{display:block;width:100%;height:auto}
 .np-body{padding:clamp(16px,4.4vw,28px) var(--npad) clamp(20px,5vw,34px)}
 .np-title{margin:0 0 clamp(8px,2.1vw,12px);font-size:clamp(20px,5.4vw,32px);line-height:1.34;font-weight:700;letter-spacing:.005em;color:#111}
 .np-exc{margin:0;font-size:clamp(14px,3.7vw,17px);line-height:1.8;color:#55554f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
@@ -624,7 +626,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .np-mark svg{display:block;width:100%;height:100%}
 .np-foot{padding:clamp(26px,6.2vw,54px) var(--npad) 0}
 @media (min-width:601px){
-  .np-fig{max-height:min(66vh,560px)}
+  .np-fig:empty{max-height:min(66vh,560px)}
 }
 @media (max-width:600px){
   .hfeed{--npad:clamp(20px,5.6vw,92px)}
