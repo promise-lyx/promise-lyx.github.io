@@ -643,6 +643,29 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
   .home{transition:none}
   .hpage.is-in{animation:none}
 }
+/* ---------- v18：文章详情阅读页（参考截图：近白底 + 纯黑正文 + 多级灰，无彩色） ---------- */
+.rd{position:fixed;inset:0;z-index:110;background:#f8f8f8;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#0d0d0d}
+.rd[hidden]{display:none}
+.rd-page{max-width:640px;margin:0 auto;padding:clamp(24px,9.4vw,36px) clamp(10px,2.8vw,18px) clamp(64px,20vw,110px)}
+.rd-t{margin:0 0 clamp(24px,8.2vw,34px);font-size:clamp(24px,8.4vw,32px);line-height:1.37;font-weight:700;letter-spacing:.005em;color:#0d0d0d}
+.rd-fig{margin:0}
+.rd-fig svg{display:block;width:100%;height:auto;background:#dfe5ec}
+.rd-cap{margin:clamp(16px,10.4vw,38px) 0 0;padding-right:clamp(4px,1.7vw,9px);font-size:clamp(12px,4.4vw,16px);line-height:1.36;color:#8f8f8f;text-align:justify;text-justify:inter-ideograph}
+.rd-by{margin:clamp(24px,11.6vw,44px) 0 0;font-size:clamp(13px,5vw,18px);line-height:1.35;font-weight:600;color:#111}
+.rd-dt{margin:clamp(14px,11.2vw,42px) 0 0;font-size:clamp(13px,5vw,18px);line-height:1.35;color:#111}
+.rd-body{margin:clamp(24px,12.6vw,48px) 0 0;padding-right:clamp(9px,5.4vw,16px);font-size:clamp(17px,5.94vw,22px);line-height:1.4;color:#0d0d0d;text-align:justify;text-justify:inter-ideograph;letter-spacing:.005em;word-break:break-word;hyphens:none;-webkit-hyphens:none}
+.rd-body p{margin:0 0 1.55em}
+.rd-body p:last-child{margin-bottom:0}
+.rd-end{margin:clamp(30px,11vw,44px) 0 0;border:0;border-top:1px solid #dcdcdc}
+.rd-src{margin:clamp(16px,6vw,22px) 0 0;padding-right:clamp(9px,5.4vw,16px);font-size:clamp(12px,3.7vw,13.5px);line-height:1.6;color:#8f8f8f}
+.rd-back{position:fixed;right:clamp(12px,3.6vw,22px);bottom:clamp(16px,5vw,28px);z-index:111;display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid rgba(0,0,0,.09);border-radius:50%;background:rgba(255,255,255,.94);color:#111;box-shadow:0 6px 20px rgba(0,0,0,.16);cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.rd-back svg{display:block;width:22px;height:22px}
+.rd-back:active{transform:scale(.96)}
+.np-item{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.np-item:focus-visible{outline:2px solid #1255B9;outline-offset:4px}
+html.rd-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.rd-back{transition:none}}
+
 </style>
 </head>
 <body>
@@ -997,6 +1020,169 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
     <span class="ptr-ring" id="ptr-ring" aria-hidden="true"></span>
   </div>
 </div>
+<!-- ---------- v18：文章详情阅读页（模板 + 阅读层） ---------- -->
+<div class="rd" id="rd" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="文章阅读">
+  <div class="rd-page" id="rd-page"></div>
+  <button class="rd-back" id="rd-back" type="button" aria-label="返回文章列表">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+  </button>
+</div>
+
+<template id="rd-t-1">
+  <h1 class="rd-t">没有后台的网站，也能一直更新</h1>
+  <figure class="rd-fig">
+    <svg viewBox="0 0 900 600" role="img" aria-label="仓库里的一次提交，经过自动流水线，变成线上的一份网页">
+      <defs>
+        <linearGradient id="r1a" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#22344a"/><stop offset=".55" stop-color="#3d5872"/><stop offset="1" stop-color="#8aa6bd"/></linearGradient>
+        <linearGradient id="r1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c3d8"/><stop offset="1" stop-color="#dbe7f1"/></linearGradient>
+      </defs>
+      <rect width="900" height="600" fill="url(#r1a)"/>
+      <circle cx="730" cy="120" r="200" fill="#e4eef6" opacity=".09"/>
+      <circle cx="730" cy="120" r="120" fill="#e4eef6" opacity=".07"/>
+      <path d="M110 420h690" stroke="#e4eef6" stroke-width="2" opacity=".22"/>
+      <g fill="none" stroke="#e4eef6" stroke-width="2" opacity=".3"><path d="M210 330v76"/><path d="M640 330v76"/></g>
+      <g fill="#eef5fb"><circle cx="210" cy="420" r="12"/><circle cx="370" cy="420" r="8" opacity=".62"/><circle cx="450" cy="420" r="8" opacity=".62"/><circle cx="640" cy="420" r="12"/></g>
+      <rect x="120" y="180" width="220" height="150" rx="16" fill="url(#r1b)" opacity=".92"/>
+      <g fill="#243b52" opacity=".5"><rect x="146" y="212" width="120" height="13" rx="6"/><rect x="146" y="244" width="168" height="13" rx="6" opacity=".72"/><rect x="146" y="276" width="92" height="13" rx="6" opacity=".55"/></g>
+      <g fill="none" stroke="#eef5fb" stroke-width="4" opacity=".6"><rect x="520" y="180" width="250" height="158" rx="18"/><path d="M520 214h250" opacity=".7"/></g>
+      <g fill="#eef5fb" opacity=".62"><circle cx="546" cy="197" r="6"/><circle cx="568" cy="197" r="6" opacity=".5"/><circle cx="590" cy="197" r="6" opacity=".35"/></g>
+      <g fill="#eef5fb" opacity=".5"><rect x="550" y="248" width="150" height="12" rx="6"/><rect x="550" y="278" width="188" height="12" rx="6" opacity=".7"/><rect x="550" y="308" width="110" height="12" rx="6" opacity=".45"/></g>
+    </svg>
+    <figcaption class="rd-cap">仓库里的一次提交，被流水线取走、校验、发布，最后落到离访问者最近的那台机器上。</figcaption>
+  </figure>
+  <p class="rd-by">promise</p>
+  <p class="rd-dt">2026/12/31</p>
+  <div class="rd-body">
+    <p>你现在看到的这个页面，是一份放在仓库里的静态文件。没有后台，没有数据库，也没有谁在服务器上跑一段程序把它拼出来。它是提前写好的，原封不动地放在那里，有人来访问，托管方就把文件发过去。</p>
+    <p>所以第一个问题往往是：那它是怎么「更新」的？</p>
+    <p>答案是，更新的动作发生在别处。改动在本地完成，写好、存好，然后提交、推送；托管方只做一件事——把仓库里最新的那棵树，同步到离访问者最近的节点上。整个过程里，网站自身始终是静态的。</p>
+    <p>以 GitHub Pages 为例。仓库里指定一个分支（多数人用 main），再指定一个目录（根目录或者 docs）。每次推送之后，平台会自动跑一次构建：把这份文件树取出来校验，然后重新发布。构建通常十几秒到几分钟，完成后新文件就生效了。</p>
+    <p>这里有个容易被忽略的细节：Pages 默认会先过一遍 Jekyll。如果文件名或目录里有下划线开头的写法，或者内容里用到了某些 Markdown 约定，它就会按 Jekyll 的规则去处理，出来的结果不一定是你写的那个。往仓库根目录放一个空的 .nojekyll 文件，就能把这一层关掉，让文件原样发布。</p>
+    <p>那没有本地仓库、手上只有一部手机时，还能不能更新？可以。GitHub 的 REST API 把一次提交拆成了几个很干净的步骤：先把要提交的文件内容写成 blob，再基于当前的目录树造一棵新的 tree，接着造 commit 并把父节点指向当前 head，最后把分支引用挪过去。四步，一次提交，全程 HTTPS。</p>
+    <p>步骤不多，但有两处必须按规矩来。第一，新 tree 要基于当前 head 的 base_tree 来造，否则别的文件会被当成删除。第二，更新引用时要说明这是 fast-forward，如果这期间别处也提交过，就会收到一个 422，得重新取一次 head 再来一遍。</p>
+    <p>发布完还不算完。Pages 前面有几层缓存，构建完成不等于立刻可见：同一个地址，不同时间点取到的可能是上一版。想要自己确认，就带上一个版本参数去取，比如加 ?v=18，或者干脆比对线上文件的字节数与哈希。</p>
+    <p>代价也很清楚：没有后台，就没有服务端逻辑。评论、搜索、点赞、登录，这些要么靠第三方服务，要么干脆不要。这个站点选的是后者——能不做的功能就不做，页面越少，要维护的东西越少。</p>
+    <p>好处同样明显。没有数据库要备份，没有进程要重启，没有服务器要续费，也没有哪张表能被拖走。一整年的维护动作，就是「改一次文件，推一次」。</p>
+    <p>所谓「一直更新」，靠的从来不是一个一直跑着的后台，而是把一次改动的成本压得足够低——低到改完顺手就推了，推完这一次就算完了。</p>
+  </div>
+  <hr class="rd-end">
+  <p class="rd-src">本文写于 2026 年 12 月。文中提到的发布流程，以 GitHub Pages 与 GitHub REST API 的公开文档为准。</p>
+</template>
+
+<template id="rd-t-2">
+  <h1 class="rd-t">先弄懂 DNS：一次上网经过了哪几道关</h1>
+  <figure class="rd-fig">
+    <svg viewBox="0 0 900 600" role="img" aria-label="地球表面上的几个节点被细线连接成一张网">
+      <defs>
+        <radialGradient id="r2a" cx=".38" cy=".32" r=".82"><stop offset="0" stop-color="#4e7a9e"/><stop offset=".6" stop-color="#2a4c6b"/><stop offset="1" stop-color="#16283a"/></radialGradient>
+      </defs>
+      <rect width="900" height="600" fill="#0e1a27"/>
+      <g fill="#9fc0d9" opacity=".18"><circle cx="120" cy="110" r="2"/><circle cx="780" cy="90" r="2"/><circle cx="830" cy="420" r="2"/><circle cx="150" cy="500" r="2"/><circle cx="660" cy="530" r="2"/><circle cx="70" cy="300" r="2"/></g>
+      <circle cx="450" cy="300" r="232" fill="url(#r2a)"/>
+      <g fill="none" stroke="#dceaf5" stroke-width="2" opacity=".26">
+        <circle cx="450" cy="300" r="232"/>
+        <ellipse cx="450" cy="300" rx="232" ry="70"/>
+        <ellipse cx="450" cy="300" rx="232" ry="148"/>
+        <ellipse cx="450" cy="300" rx="86" ry="232"/>
+        <ellipse cx="450" cy="300" rx="170" ry="232"/>
+      </g>
+      <g fill="none" stroke="#f2f8fc" stroke-width="1.6" opacity=".5"><path d="M392 212 520 268 586 336 486 404 356 352Z"/><path d="M392 212 356 352"/><path d="M520 268 486 404"/></g>
+      <g fill="#f2f8fc"><circle cx="392" cy="212" r="7"/><circle cx="520" cy="268" r="9"/><circle cx="356" cy="352" r="6"/><circle cx="486" cy="404" r="7"/><circle cx="586" cy="336" r="5"/></g>
+    </svg>
+    <figcaption class="rd-cap">名字变成地址，中间隔着好几层问路；每一层都会把答案记一会儿。</figcaption>
+  </figure>
+  <p class="rd-by">promise</p>
+  <p class="rd-dt">2026/12/27</p>
+  <div class="rd-body">
+    <p>地址栏里敲下一个域名，回车。在浏览器真正去连那台服务器之前，它得先弄清一件事：这个名字对应的是哪个地址。这一步，就是 DNS。</p>
+    <p>它比想象中要绕。一次常见的解析，要经过四道关。</p>
+    <p>第一道是浏览器自己的缓存。刚访问过的站点，名字和地址还留在内存里，直接拿来用。第二道是操作系统：电脑会读 hosts 文件和系统 DNS 缓存，手机会先看系统级的解析记录。改过 hosts 的人知道，它的优先级排在所有解析之上。</p>
+    <p>如果本地都没有，就去问「递归解析器」——通常是宽带运营商给的 DNS，或者你自己设定的公共 DNS，比如 8.8.8.8、1.1.1.1、223.5.5.5。它的任务是：替你把答案跑出来。</p>
+    <p>解析器手里也没有全世界的域名表，它是一层一层问出来的。先问根服务器：.com 该找谁？根服务器的回答通常只是一个很小的指针——去问某个顶级域服务器。全世界有 13 组根服务器的名字，背后是上百台分布各地的镜像，用的是同一套地址，这叫 anycast。</p>
+    <p>再问顶级域。.com 的服务器会告诉你：这个域名的那台权威服务器叫什么、地址在哪里。最后问权威服务器——它才是真正存着这条记录的人，回答要么是一个 A 或 AAAA 记录，要么是一个 CNAME 指向的别名。拿到地址，解析结束。</p>
+    <p>整条链路里每一段都有缓存。TTL 是这条记录的「保质期」，由拥有这条记录的人决定，可以是 60 秒，也可以是 24 小时。这就是为什么换了服务器，有的人立刻生效，有的人还得等——他们本地那一份还没过期。</p>
+    <p>这也解释了几类常见的「打不开」。解析没生效，看到的是「找不到服务器」，而不是「连接被拒绝」；只改了 A 记录没理 CNAME，会一半能开一半不能开；服务器换了地址但 TTL 设得很长，就有一半用户在访问旧机器。这类问题的排查顺序永远是：先看解析，再看连接。</p>
+    <p>命令也简单。Windows 上是 ipconfig /flushdns 清缓存，nslookup 或 dig 看回答；macOS 和 Linux 上是 dig +short 域名，看它到底返回了什么。返回 0 条，问题在解析；返回了正确地址却还是打不开，问题就在后面了。</p>
+    <p>近两年 DNS 里还多了两类记录。HTTPS 或 SVCB 记录能提前告诉客户端「这台服务器支持 HTTP/3，端口是 443」，省掉一次协商；DNS over HTTPS 则把查询本身也加密，防止中间人看清你在访问哪些域名。它们不改变上面那四道关，只是让这条链路上多了一层内容。</p>
+    <p>所以下次遇到「网站突然打不开」，先别急着重装应用或者换浏览器。敲一条 dig，看这个名字到底变成了什么地址——十次里有七次，答案在那儿。</p>
+  </div>
+  <hr class="rd-end">
+  <p class="rd-src">本文写于 2026 年 12 月。文中提到的命令，在 Windows、macOS 与 Linux 下均可复现。</p>
+</template>
+
+<template id="rd-t-3">
+  <h1 class="rd-t">旧 iPhone 当备用机，还能再用两年</h1>
+  <figure class="rd-fig">
+    <svg viewBox="0 0 900 600" role="img" aria-label="两台旧手机叠放在桌面上">
+      <rect width="900" height="600" fill="#e9eef2"/>
+      <path d="M0 470h900v130H0z" fill="#dde5ec"/>
+      <g transform="rotate(-7 330 320)"><rect x="230" y="120" width="220" height="420" rx="34" fill="#c3d2de"/></g>
+      <rect x="350" y="96" width="236" height="444" rx="36" fill="#fbfcfd" stroke="#8fa6b8" stroke-width="6"/>
+      <rect x="372" y="176" width="192" height="268" rx="12" fill="#dbe6ee"/>
+      <g fill="#8fa6b8" opacity=".55"><rect x="392" y="202" width="112" height="11" rx="5"/><rect x="392" y="228" width="150" height="11" rx="5" opacity=".7"/><rect x="392" y="254" width="86" height="11" rx="5" opacity=".5"/><rect x="392" y="300" width="132" height="11" rx="5" opacity=".45"/><rect x="392" y="326" width="100" height="11" rx="5" opacity=".35"/></g>
+      <rect x="432" y="118" width="72" height="12" rx="6" fill="#8fa6b8" opacity=".6"/>
+      <circle cx="468" cy="496" r="16" fill="none" stroke="#8fa6b8" stroke-width="4"/>
+      <g fill="none" stroke="#7f97ab" stroke-width="4" opacity=".7"><rect x="656" y="386" width="146" height="66" rx="14"/><path d="M802 404v30" stroke-width="10" stroke-linecap="round"/></g>
+      <g fill="#7f97ab" opacity=".55"><rect x="672" y="402" width="24" height="34" rx="4"/><rect x="704" y="402" width="24" height="34" rx="4"/><rect x="736" y="402" width="24" height="34" rx="4"/></g>
+    </svg>
+    <figcaption class="rd-cap">换掉电芯、关掉几个耗电项，旧机的一天续航通常能多出一到两个小时。</figcaption>
+  </figure>
+  <p class="rd-by">promise</p>
+  <p class="rd-dt">2026/12/21</p>
+  <div class="rd-body">
+    <p>一台三年前、甚至五年前的 iPhone，现在还能不能用？能用，而且能当一台很稳的备用机——前提是你别把它当主力机那样用。</p>
+    <p>旧机最先撑不住的是电池。循环次数一旦过千，标称容量剩下的可能只有七成，表现就是「看着还有 40%，突然关机」。换一块电芯，比换一台机器便宜太多，换完还能再战一年半。换的时候注意两点：电池健康里那条峰值性能管理（也就是大家说的降频）会随着新电池恢复，系统不会再限速；再就是尽量找有资质、口碑好的店，便宜到离谱的那批电芯，鼓包是迟早的事。</p>
+    <p>系统版本是一道选择题。旧机型升到最后一个大版本，往往是最卡的那个版本。更稳的做法是留在当前这个合适的小版本上，然后把自动更新关掉：设置、通用、软件更新、自动更新，全关。安全补丁这件事要认清楚——三年前的机型通常还在收补丁，但大版本升不升，是体验与安全性之间的取舍。</p>
+    <p>接着是关掉那些耗电大户。后台应用刷新只留两三个，其余全关；定位权限改成「使用期间」；抬腕唤醒和常亮都关掉；减弱动效开起来。这几项做完，一天下来通常能多剩下一到两个小时的电。</p>
+    <p>剩下的空间别存照片。旧机的存储一旦用到九成以上，卡顿会明显加重，因为系统需要留出缓存空间。把相册交给云端，或者定期导出，能省出十来个 G，这比清缓存有用得多。</p>
+    <p>它的用途可以很具体：放在床头当闹钟和计时器，当离线音乐播放器，当一台只连家里 Wi-Fi 的看图机，或者当测试机——新应用想试又怕出问题，就装在这台上。</p>
+    <p>长期插着电这件事要小心。一直满电又发热，对锂电池最不友好。系统的「优化电池充电」会学你的作息，把充电停在八成附近；如果它没生效，就手动断开，别让它一直放着。</p>
+    <p>最后一个建议跟账号有关：别在旧机上继续挂着主账号的支付。它只要还联网、还收得到验证码，它就是一把握在别人手里的钥匙。需要就打开两步验证，不需要就退出登录，让它回到一台「纯粹的本地设备」。</p>
+    <p>一台旧机器能不能再用两年，考的其实不是性能，而是你愿不愿意给它做减法。减到只剩几件事要做，它就还是好用的。</p>
+  </div>
+  <hr class="rd-end">
+  <p class="rd-src">本文写于 2026 年 12 月。电池更换涉及拆机，动手前请确认保修情况，或交给有资质的维修点。</p>
+</template>
+
+<template id="rd-t-4">
+  <h1 class="rd-t">安卓不装一堆软件，也能用得很稳</h1>
+  <figure class="rd-fig">
+    <svg viewBox="0 0 900 600" role="img" aria-label="一排应用方块，只有少数几个被勾选保留">
+      <rect width="900" height="600" fill="#eaeff4"/>
+      <g fill="#c9d6e0" opacity=".8">
+        <rect x="150" y="120" width="110" height="110" rx="26"/><rect x="288" y="120" width="110" height="110" rx="26"/><rect x="426" y="120" width="110" height="110" rx="26"/><rect x="564" y="120" width="110" height="110" rx="26"/>
+        <rect x="150" y="258" width="110" height="110" rx="26"/><rect x="426" y="258" width="110" height="110" rx="26"/><rect x="564" y="258" width="110" height="110" rx="26"/>
+        <rect x="150" y="396" width="110" height="110" rx="26"/><rect x="288" y="396" width="110" height="110" rx="26"/><rect x="426" y="396" width="110" height="110" rx="26"/>
+      </g>
+      <g fill="#5c7a96">
+        <rect x="288" y="258" width="110" height="110" rx="26"/>
+        <rect x="564" y="396" width="110" height="110" rx="26"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M318 315l20 22 34-42"/>
+        <path d="M594 452l20 22 34-42"/>
+      </g>
+      <g fill="#fff" opacity=".9"><circle cx="317" cy="243" r="7"/><circle cx="453" cy="243" r="7"/><circle cx="591" cy="243" r="7"/></g>
+    </svg>
+    <figcaption class="rd-cap">应用装得越少，互相唤醒的路径越少；系统本身就能管的，不必再交给第三方。</figcaption>
+  </figure>
+  <p class="rd-by">promise</p>
+  <p class="rd-dt">2026/12/14</p>
+  <div class="rd-body">
+    <p>很多人拿到一台安卓手机，第一件事是装一屏的「清理大师」「电池管家」「加速助手」。结果往往是：手机更卡了，电量更少了，广告更多了。</p>
+    <p>这几类工具有一个共同点：申请了大量权限，长期在后台跑，还会互相唤醒。而真正需要的清理与优化，系统自己就有。</p>
+    <p>先说权限。设置里有一处权限管理，能看到每个应用到底拿了多少东西：位置、相机、麦克风、通讯录、附近的设备。把不该有的收掉，把「始终允许」改成「仅在使用时允许」，这一项做完，大部分「后台偷偷跑」的问题就没有了。</p>
+    <p>再说通知。通知一多，人会被不断拉起，手机也就一直在亮屏。系统的通知管理可以按应用合并，也可以按类别关掉某一类，而不是整个应用一关全关。</p>
+    <p>「专注模式」是另一件被低估的东西。设定一段时间，只允许几个联系人打进来，其余全部静音。它替代了那些专注类应用，而且不需要额外权限。</p>
+    <p>定时开关机也很好用。晚上十二点自动关，早上七点自动开。一个晚上八小时不联网、不刷新，第二天早上拿到手是满电，这种体验比任何省电软件都实在。</p>
+    <p>存储方面，系统自带的存储空间页面能看出哪一类占得最多：视频、照片、聊天记录。清理时按类别清，比一键加速靠谱得多。</p>
+    <p>还有几个系统级的开关值得打开：查找设备、剪贴板访问提醒、安装来源限制（只信任商店）、以及更新里的安全补丁推送。这些都在设置里，不需要装任何额外的工具。</p>
+    <p>所以「不装一堆软件，也能用得很稳」这句话，意思不是什么都不装，而是装之前想清楚：它要什么权限，它替系统做了哪件系统本来就会做的事。装得少，手机自然稳。</p>
+  </div>
+  <hr class="rd-end">
+  <p class="rd-src">本文写于 2026 年 12 月。不同厂商的系统菜单名称可能略有差异，请以本机设置页为准。</p>
+</template>
+
 <script>
 (function () {
   var doc = document;
@@ -2021,6 +2207,62 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
     modal.classList.add('is-open');
   }
 })();
+  /* ---------- v18：文章详情阅读页（点击列表卡片打开，返回键/ESC 关闭） ---------- */
+  (function () {
+    var rd = document.getElementById('rd');
+    if (!rd) return;
+    var rdPage = document.getElementById('rd-page');
+    var rdBack = document.getElementById('rd-back');
+    var lastFocus = null;
+    var rdOn = false;
+
+    function rdOpen(id, push) {
+      var tpl = document.getElementById('rd-t-' + id);
+      if (!tpl) return;
+      while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
+      rdPage.appendChild(tpl.content.cloneNode(true));
+      lastFocus = document.activeElement;
+      rd.hidden = false;
+      rd.setAttribute('aria-hidden', 'false');
+      rd.scrollTop = 0;
+      rdOn = true;
+      document.documentElement.classList.add('rd-lock');
+      if (push) { try { history.pushState({ rd: id }, ''); } catch (e) { } }
+      try { rdBack.focus(); } catch (e) { }
+    }
+    function rdClose(fromPop) {
+      if (!rdOn) return;
+      rdOn = false;
+      rd.hidden = true;
+      rd.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('rd-lock');
+      while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
+      if (!fromPop && history.state && history.state.rd) { try { history.back(); } catch (e) { } }
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { } }
+    }
+
+    var items = document.querySelectorAll('.np-item');
+    for (var i = 0; i < items.length; i++) {
+      (function (el, n) {
+        var t = el.querySelector('.np-title');
+        var label = t ? t.textContent : '';
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        if (label) el.setAttribute('aria-label', '阅读文章：' + label);
+        el.addEventListener('click', function () { rdOpen(String(n), true); });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); rdOpen(String(n), true); }
+        });
+      })(items[i], i + 1);
+    }
+
+    rdBack.addEventListener('click', function () { rdClose(false); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && rdOn) rdClose(false);
+    });
+    window.addEventListener('popstate', function () { if (rdOn) rdClose(true); });
+  })();
+
 </script>
 </body>
 </html>
