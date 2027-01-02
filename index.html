@@ -606,6 +606,29 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
   .hnav{gap:clamp(12px,7.5vw,38px)}
 }
 
+/* ---------- v15：文章资讯列表（参考信息流版式：大图 → 标题 → 摘要 → 日期，可滚动） ---------- */
+.hfeed{--npad:clamp(22px,5.6vw,92px);padding-left:0;padding-right:0}
+.hfeed .hinner{max-width:none;padding-left:var(--npad);padding-right:var(--npad)}
+.np-list{margin:0}
+.np-item{margin:0}
+.np-item + .np-item{margin-top:clamp(10px,2.6vw,26px);padding-top:clamp(22px,5.6vw,46px);border-top:1px solid #111}
+.np-fig{display:block;width:100%;margin:0;aspect-ratio:17 / 24;overflow:hidden;background:#e8effb}
+.np-fig svg{display:block;width:100%;height:100%}
+.np-body{padding:clamp(16px,4.4vw,28px) var(--npad) clamp(20px,5vw,34px)}
+.np-title{margin:0 0 clamp(8px,2.1vw,12px);font-size:clamp(20px,5.4vw,32px);line-height:1.34;font-weight:700;letter-spacing:.005em;color:#111}
+.np-exc{margin:0;font-size:clamp(14px,3.7vw,17px);line-height:1.8;color:#55554f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.np-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:clamp(14px,3.6vw,20px) 0 0}
+.np-date{font-size:clamp(11px,2.9vw,12.5px);line-height:1;letter-spacing:.06em;color:#666}
+.np-mark{display:block;flex:none;width:clamp(15px,4vw,19px);height:clamp(15px,4vw,19px);color:#111}
+.np-mark svg{display:block;width:100%;height:100%}
+.np-foot{padding:clamp(26px,6.2vw,54px) var(--npad) 0}
+@media (min-width:601px){
+  .np-fig{max-height:min(66vh,560px)}
+}
+@media (max-width:600px){
+  .hfeed{--npad:clamp(20px,5.6vw,92px)}
+}
+
 /* ---------- 降低动态效果 ---------- */
 @media (prefers-reduced-motion: reduce){
   .splash,.page,.inkfin,.nibwrap{transition:none}
@@ -856,14 +879,64 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
   </nav>
 
   <div class="hmain" id="hmain">
-    <section class="hpage is-on" data-p="article" aria-labelledby="hp-t-article">
+    <section class="hpage is-on hfeed" data-p="article" aria-labelledby="hp-t-article">
       <div class="hinner">
         <p class="hno"><span class="hno-n">01</span><span class="hno-o">/ 06</span></p>
         <h2 class="ht" id="hp-t-article">文章资讯</h2>
         <p class="hen">Articles</p>
         <span class="hrule" aria-hidden="true"></span>
         <p class="hdesc">promise的文章与资讯，都会陆续更新在这里。</p>
-        <p class="hsoon"><i aria-hidden="true"></i>内容整理中 · 敬请期待</p>
+      </div>
+
+      <div class="np-list">
+
+        <article class="np-item">
+          <figure class="np-fig" aria-hidden="true">
+            <svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="np-g1" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#0a3473"/><stop offset=".5" stop-color="#1255B9"/><stop offset="1" stop-color="#3a86e0"/></linearGradient></defs><rect width="640" height="900" fill="url(#np-g1)"/><circle cx="520" cy="170" r="250" fill="#fff" opacity=".06"/><circle cx="520" cy="170" r="150" fill="#fff" opacity=".07"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M70 250h210" stroke-width="10" opacity=".5"/><path d="M70 290h140" stroke-width="10" opacity=".32"/><path d="M70 330h180" stroke-width="10" opacity=".2"/></g><g fill="#fff"><rect x="70" y="560" width="400" height="24" rx="12" opacity=".92"/><rect x="70" y="608" width="330" height="24" rx="12" opacity=".7"/><rect x="70" y="656" width="370" height="24" rx="12" opacity=".5"/><rect x="70" y="704" width="240" height="24" rx="12" opacity=".3"/></g><circle cx="560" cy="760" r="70" fill="none" stroke="#fff" stroke-width="10" opacity=".4"/><circle cx="560" cy="760" r="26" fill="#fff" opacity=".85"/></svg>
+          </figure>
+          <div class="np-body">
+            <h3 class="np-title">没有后台的网站，也能一直更新</h3>
+            <p class="np-exc">没有后台，没有数据库，也没有打包构建。整个站点就是一份静态的 HTML，托管在 GitHub Pages 上，改一次、推一次，线上就跟着更新。</p>
+            <p class="np-meta"><time class="np-date" datetime="2026-12-31">2026年12月31日</time><span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span></p>
+          </div>
+        </article>
+
+        <article class="np-item">
+          <figure class="np-fig" aria-hidden="true">
+            <svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="np-g2" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#eaf1fc"/><stop offset="1" stop-color="#c9dcf5"/></linearGradient></defs><rect width="640" height="900" fill="url(#np-g2)"/><g fill="none" stroke="#1255B9" stroke-width="4" opacity=".42"><circle cx="320" cy="430" r="250"/><circle cx="320" cy="430" r="180"/><circle cx="320" cy="430" r="110"/><path d="M70 430h500M320 180v500"/></g><g fill="none" stroke="#1255B9" stroke-width="4" opacity=".26"><ellipse cx="320" cy="430" rx="250" ry="104"/><ellipse cx="320" cy="430" rx="250" ry="42"/></g><circle cx="320" cy="430" r="38" fill="#1255B9"/><circle cx="492" cy="304" r="14" fill="#1255B9" opacity=".68"/><circle cx="176" cy="604" r="10" fill="#1255B9" opacity=".5"/></svg>
+          </figure>
+          <div class="np-body">
+            <h3 class="np-title">先弄懂 DNS：一次上网经过了哪几道关</h3>
+            <p class="np-exc">从输入一个域名，到页面真正出现，中间要经过递归解析、根、顶级域与权威服务器四道关。弄懂这条链路，很多「打不开」和「很慢」就有了头绪。</p>
+            <p class="np-meta"><time class="np-date" datetime="2026-12-27">2026年12月27日</time><span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span></p>
+          </div>
+        </article>
+
+        <article class="np-item">
+          <figure class="np-fig" aria-hidden="true">
+            <svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="640" height="900" fill="#f1f6fe"/><rect x="250" y="170" width="330" height="530" rx="46" fill="#1255B9" opacity=".14" transform="rotate(7 415 435)"/><rect x="180" y="200" width="330" height="530" rx="46" fill="#1255B9" opacity=".24" transform="rotate(3.5 345 465)"/><rect x="110" y="230" width="330" height="530" rx="46" fill="#fff" stroke="#1255B9" stroke-width="7"/><g fill="#1255B9"><rect x="150" y="320" width="170" height="24" rx="12" opacity=".9"/><rect x="150" y="366" width="240" height="24" rx="12" opacity=".28"/><rect x="150" y="410" width="210" height="24" rx="12" opacity=".22"/><rect x="150" y="454" width="250" height="24" rx="12" opacity=".18"/></g><rect x="150" y="560" width="250" height="120" rx="18" fill="#e3ecfa"/><circle cx="275" cy="620" r="26" fill="#1255B9" opacity=".5"/></svg>
+          </figure>
+          <div class="np-body">
+            <h3 class="np-title">旧 iPhone 当备用机，还能再用两年</h3>
+            <p class="np-exc">换一块新电芯，关掉几个耗电大户，把系统留在稳定的版本，再把常用工具放回原位。一台旧机型，也能当一台可靠的备用机与测试机。</p>
+            <p class="np-meta"><time class="np-date" datetime="2026-12-21">2026年12月21日</time><span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span></p>
+          </div>
+        </article>
+
+        <article class="np-item">
+          <figure class="np-fig" aria-hidden="true">
+            <svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="np-g4" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#0d2c5c"/><stop offset="1" stop-color="#123f80"/></linearGradient><pattern id="np-p4" width="72" height="72" patternUnits="userSpaceOnUse"><circle cx="36" cy="36" r="4" fill="#3f79cd" opacity=".55"/></pattern></defs><rect width="640" height="900" fill="url(#np-g4)"/><rect width="640" height="900" fill="url(#np-p4)"/><path d="M320 250l180 62v190c0 128-80 208-180 248-100-40-180-120-180-248V312z" fill="#1255B9" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="M244 470l58 62 110-126" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </figure>
+          <div class="np-body">
+            <h3 class="np-title">安卓不装一堆软件，也能用得很稳</h3>
+            <p class="np-exc">系统自带的功能已经覆盖了大多数日常需求：权限管理、专注模式、定时开关机。少装几个来路不明的应用，比装十个清理工具更有用。</p>
+            <p class="np-meta"><time class="np-date" datetime="2026-12-14">2026年12月14日</time><span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="np-foot">
+        <p class="hsoon"><i aria-hidden="true"></i>更多内容，陆续更新</p>
       </div>
     </section>
 
