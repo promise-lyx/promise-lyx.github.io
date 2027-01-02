@@ -1443,6 +1443,12 @@ html.rd-lock{overflow:hidden}
   }
 
   /* ---- 访客地区检测：来自中国大陆时，点「进入」后再弹一次提示 ---- */
+  /* ---------- v25：临时取消对中国大陆的访问限制 ----------
+     GEO_BLOCK_CN 开关：
+       false = 不限地区（当前状态：临时开放，且不再发起任何地区查询请求）
+       true  = 恢复 v24 及以前的行为（检测到中国大陆时弹出限制提示并禁止进入）
+     想恢复限制时，只需把下面这一行的 false 改回 true 即可。 */
+  var GEO_BLOCK_CN = false;
   var GEO_KEY = 'promise_geo_cn_v1';
   var geoState = 'idle';
   var geoCN = false;
@@ -1507,6 +1513,7 @@ html.rd-lock{overflow:hidden}
   }
 
   function detectGeo() {
+    if (!GEO_BLOCK_CN) { geoDone(false); return; }
     var cached = geoCacheRead();
     if (cached !== null) { geoDone(cached); return; }
     if (!window.fetch || !window.Promise) { geoDone(false); return; }
