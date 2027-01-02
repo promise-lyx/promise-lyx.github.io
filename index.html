@@ -630,6 +630,27 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
   .hfeed{--npad:clamp(20px,5.6vw,92px)}
 }
 
+/* ---------- v23：按钮与页面切换的平滑过渡 ---------- */
+.fin{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.glink{transition:color .2s ease,opacity .16s ease}
+.glink:active{opacity:.55}
+.hnav-it{transition:background .22s ease,color .22s ease,border-color .22s ease,transform .16s ease}
+.hnav-it:active{transform:scale(.97)}
+@keyframes gpageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gpage:not([hidden]){animation:gpageIn .26s cubic-bezier(.2,.75,.2,1) both}
+@keyframes npIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.np-item{animation:npIn .42s cubic-bezier(.2,.75,.2,1) both}
+.np-item:nth-child(2){animation-delay:55ms}
+.np-item:nth-child(3){animation-delay:110ms}
+.np-item:nth-child(4){animation-delay:165ms}
+.np-item:nth-child(5){animation-delay:220ms}
+.np-item:nth-child(n+6){animation-delay:275ms}
+.np-title{transition:opacity .18s ease}
+.np-item:active .np-title{opacity:.55}
+.rd{opacity:0;transform:translateY(10px);transition:opacity .28s ease,transform .28s cubic-bezier(.2,.75,.2,1);will-change:opacity,transform}
+.rd.is-in{opacity:1;transform:none}
+.rd-back{transition:transform .16s ease,background .2s ease,box-shadow .2s ease}
+.rd-back:active{transform:scale(.94)}
 /* ---------- 降低动态效果 ---------- */
 @media (prefers-reduced-motion: reduce){
   .splash,.page,.inkfin,.nibwrap{transition:none}
@@ -643,6 +664,9 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
   .ptr.is-load .ptr-ring{animation:none}
   .home{transition:none}
   .hpage.is-in{animation:none}
+  .fin,.glink,.hnav-it,.np-title,.rd,.rd-back{transition:none}
+  .gpage:not([hidden]),.np-item{animation:none}
+  .rd{opacity:1;transform:none}
 }
 /* ---------- v18：文章详情阅读页（参考截图：近白底 + 纯黑正文 + 多级灰，无彩色） ---------- */
 .rd{position:fixed;inset:0;z-index:110;background:#fff;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#000;font-family:Georgia,"Times New Roman","Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif}
@@ -2230,6 +2254,7 @@ html.rd-lock{overflow:hidden}
     var listEl = document.querySelector('.np-list');
     var lastFocus = null;
     var rdOn = false;
+    var rdHideTimer = 0;
     var PUB = [];
     var rdKey = '';
     var MARK = '<span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span>';
@@ -2413,9 +2438,13 @@ html.rd-lock{overflow:hidden}
     }
     function afterOpen(key, push) {
       lastFocus = document.activeElement;
+      if (rdHideTimer) { clearTimeout(rdHideTimer); rdHideTimer = 0; }
       rd.hidden = false;
       rd.setAttribute('aria-hidden', 'false');
       rd.scrollTop = 0;
+      rd.classList.remove('is-in');
+      void rd.offsetWidth;
+      rd.classList.add('is-in');
       rdOn = true;
       document.documentElement.classList.add('rd-lock');
       if (push) { try { history.pushState({ rd: key }, ''); } catch (e) { } }
@@ -2457,10 +2486,19 @@ html.rd-lock{overflow:hidden}
     function rdClose(fromPop) {
       if (!rdOn) return;
       rdOn = false;
-      rd.hidden = true;
-      rd.setAttribute('aria-hidden', 'true');
+      rd.classList.remove('is-in');
       document.documentElement.classList.remove('rd-lock');
-      while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
+      clearTimeout(rdHideTimer);
+      var finish = function () {
+        rdHideTimer = 0;
+        if (rdOn) return;
+        rd.hidden = true;
+        rd.setAttribute('aria-hidden', 'true');
+        while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
+      };
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) finish();
+      else rdHideTimer = setTimeout(finish, 260);
       if (!fromPop && history.state && history.state.rd) { try { history.back(); } catch (e) { } }
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { } }
     }

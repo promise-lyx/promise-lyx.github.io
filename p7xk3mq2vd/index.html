@@ -106,6 +106,39 @@
   .filebtn { position: relative; overflow: hidden; }
   .filebtn input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
   .ed-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  /* ---------- v23：按钮与页面切换的平滑过渡 ---------- */
+  .btn, .filebtn, .tab { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .15s ease, box-shadow .18s ease; }
+  .btn:active, .filebtn:active, .tab:active { transform: scale(.96); }
+  .btn:disabled:active { transform: none; }
+  input, textarea, select { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+  input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 2px rgba(216,176,106,.18); }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #login-view:not([hidden]), #main-view:not([hidden]), #edit-view:not([hidden]) { animation: panelIn .3s cubic-bezier(.2,.75,.2,1) both; }
+  #who:not([hidden]) { animation: panelIn .22s ease both; }
+  @keyframes itemIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .item { animation: itemIn .34s cubic-bezier(.2,.75,.2,1) both; }
+  .item:nth-child(2) { animation-delay: 45ms; }
+  .item:nth-child(3) { animation-delay: 90ms; }
+  .item:nth-child(4) { animation-delay: 135ms; }
+  .item:nth-child(5) { animation-delay: 180ms; }
+  .item:nth-child(6) { animation-delay: 225ms; }
+  .item:nth-child(n+7) { animation-delay: 270ms; }
+  .fig-row { animation: itemIn .3s cubic-bezier(.2,.75,.2,1) both; transition: border-color .2s ease, background-color .2s ease; }
+  .fig-row:nth-child(2) { animation-delay: 60ms; }
+  .fig-row:nth-child(3) { animation-delay: 120ms; }
+  .fig-row:nth-child(n+4) { animation-delay: 180ms; }
+  .empty { animation: itemIn .3s ease both; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  #login-err:not([hidden]), #edit-err:not([hidden]), #op-msg:not([hidden]), .thumb:not([hidden]) { animation: msgIn .22s ease both; }
+  @keyframes pulseFade { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .loading { animation: pulseFade 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .filebtn, .tab, input, textarea, select, .fig-row { transition: none; }
+    .btn:active, .filebtn:active, .tab:active { transform: none; }
+    #login-view:not([hidden]), #main-view:not([hidden]), #edit-view:not([hidden]), #who:not([hidden]),
+    .item, .fig-row, .empty, #login-err:not([hidden]), #edit-err:not([hidden]), #op-msg:not([hidden]),
+    .thumb:not([hidden]), .loading { animation: none; }
+  }
   @media (max-width: 400px) {
     body { padding-left: 10px; padding-right: 10px; }
     .item .code { margin-left: 0; width: 100%; }
@@ -441,19 +474,26 @@
     loginErrShow('口令不正确或已失效，请重新登录。');
   }
 
+  // v23：只建一次按钮，之后只切 class（这样颜色 / 边框的过渡才看得出来）
   function renderTabs() {
-    tabs.innerHTML = '';
-    for (var i = 0; i < TABS.length; i++) {
-      var t = TABS[i];
-      var b = el('button', 'tab' + (statusFilter === t.v ? ' on' : ''), t.t);
-      b.type = 'button';
-      b.setAttribute('data-v', t.v);
-      b.addEventListener('click', function () {
-        statusFilter = this.getAttribute('data-v');
-        renderTabs();
-        loadList(false);
-      });
-      tabs.appendChild(b);
+    if (!tabs.children.length) {
+      for (var i = 0; i < TABS.length; i++) {
+        var t = TABS[i];
+        var b = el('button', 'tab', t.t);
+        b.type = 'button';
+        b.setAttribute('data-v', t.v);
+        b.addEventListener('click', function () {
+          statusFilter = this.getAttribute('data-v');
+          renderTabs();
+          loadList(false);
+        });
+        tabs.appendChild(b);
+      }
+    }
+    for (var j = 0; j < tabs.children.length; j++) {
+      var c = tabs.children[j];
+      if (c.getAttribute('data-v') === statusFilter) c.classList.add('on');
+      else c.classList.remove('on');
     }
   }
 
