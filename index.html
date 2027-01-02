@@ -677,12 +677,15 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .rd-t{margin:0 0 clamp(24px,8.9vw,34px);font-size:clamp(23px,7.4vw,28px);line-height:1.4;font-weight:700;letter-spacing:0;color:#000;text-wrap:balance}
 .rd-fig{margin:0}
 .rd-fig svg{display:block;width:100%;height:auto;background:#dfe5ec}
-.rd-img{display:block;width:100%;height:auto;background:#dfe5ec}
+.rd-img{display:block;width:100%;height:auto;aspect-ratio:auto 618 / 1100;background:#dfe5ec}
 .rd-cap{margin:clamp(24px,8.9vw,34px) 0 0;font-size:clamp(12.5px,3.6vw,13.5px);line-height:1.45;color:#666;text-align:left}
 /* v22：正文段落间的插图（正文里单独一行 [[img:id]] 的位置） */
 .rd-bfig{margin:clamp(26px,9.4vw,36px) 0}
-.rd-bimg{display:block;width:100%;height:auto;background:#dfe5ec}
+.rd-bimg{display:block;width:100%;height:auto;aspect-ratio:auto 3 / 4;background:#dfe5ec}
 .rd-bcap{margin:10px 0 0;font-size:clamp(12.5px,3.6vw,13.5px);line-height:1.45;color:#666;text-align:left}
+/* v26：图片还没到位时的占位骨架（按 3:4 留出高度；真图来了原地替换，不塌不跳） */
+.rd-ph{display:block;width:100%;aspect-ratio:3 / 4;background:#dfe5ec;animation:rdPh 1.5s ease-in-out infinite}
+@keyframes rdPh{0%,100%{opacity:.7}50%{opacity:1}}
 .rd-mast{margin:clamp(22px,8.3vw,32px) 0 0;font-size:clamp(13px,3.9vw,14.5px);line-height:1.45;letter-spacing:.01em;color:#000}
 .rd-dt{margin:clamp(20px,7.8vw,30px) 0 0;font-size:clamp(13px,4vw,14.5px);line-height:1.45;letter-spacing:.01em;color:#000;font-variant-numeric:tabular-nums}
 .rd-body{margin:clamp(26px,9.4vw,36px) 0 0;font-size:clamp(17px,5vw,18.5px);line-height:1.45;color:#000;text-align:left;letter-spacing:0;word-break:break-word;hyphens:none;-webkit-hyphens:none}
@@ -697,7 +700,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .np-item{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .np-item:focus-visible{outline:2px solid #1255B9;outline-offset:4px}
 html.rd-lock{overflow:hidden}
-@media (prefers-reduced-motion:reduce){.rd-back{transition:none}}
+@media (prefers-reduced-motion:reduce){.rd-back{transition:none}.rd-ph{animation:none}}
 
 </style>
 </head>
@@ -2283,6 +2286,14 @@ html.rd-lock{overflow:hidden}
       var u = it && it.cover_url ? String(it.cover_url) : '';
       return d || u;
     }
+    // v26：详情首图的取图顺序。详情还没回来时先用列表里已有的封面（线上这张与 hero_data 是同一张），
+    // 点开文章首图能立刻出现；详情回来后仍以 hero_data / hero_url 为准（作者留空 = 不显示首图）。
+    function heroSrc(it) {
+      var hd = it && it.hero_data ? String(it.hero_data) : '';
+      var hu = it && it.hero_url ? String(it.hero_url) : '';
+      if (hd || hu) return hd || hu;
+      return it && it._detail ? '' : mediaSrc(it);
+    }
     // v22：body_figs = [{id, src, cap}]（兼容 JSON 字符串 / 数组；空值返回 []）
     function parseFigs(raw) {
       var arr = null;
@@ -2334,6 +2345,38 @@ html.rd-lock{overflow:hidden}
         })(items[i], i);
       }
     }
+    // v26：一张正文插图（真图）
+    function figNode(ff) {
+      var bf = document.createElement('figure');
+      bf.className = 'rd-bfig';
+      var bim = document.createElement('img');
+      bim.className = 'rd-bimg';
+      bim.src = ff.src;
+      bim.alt = ff.cap || '';
+      bim.width = 600;
+      bim.height = 800;
+      bim.loading = 'lazy';
+      bim.decoding = 'async';
+      bf.appendChild(bim);
+      if (ff.cap) {
+        var bcap = document.createElement('figcaption');
+        bcap.className = 'rd-bcap';
+        bcap.textContent = ff.cap;
+        bf.appendChild(bcap);
+      }
+      return bf;
+    }
+    // v26：正文插图占位（详情没回来 / 图没加载出来时也把 3:4 的位置留出来）
+    function figPlaceholder(id) {
+      var bf = document.createElement('figure');
+      bf.className = 'rd-bfig rd-bfig-ph';
+      if (id) bf.setAttribute('data-fig', String(id));
+      var ph = document.createElement('div');
+      ph.className = 'rd-ph';
+      ph.setAttribute('aria-hidden', 'true');
+      bf.appendChild(ph);
+      return bf;
+    }
     function buildFromData(it) {
       while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
 
@@ -2350,15 +2393,18 @@ html.rd-lock{overflow:hidden}
         box.innerHTML = svg;
         while (box.firstChild) fig.appendChild(box.firstChild);
       } else {
-        // v22：详情页首图 = hero_data（上传）→ hero_url（外链）→ 都没有就不显示首图
-        var hd = it.hero_data ? String(it.hero_data) : '';
-        var hu = it.hero_url ? String(it.hero_url) : '';
-        var src = hd || hu;
+        // v26：hero_data（上传）→ hero_url（外链）→ 详情还没回来就先用列表封面顶上
+        var src = heroSrc(it);
         if (src) {
           var img = document.createElement('img');
           img.className = 'rd-img';
           img.src = src;
           img.alt = '';
+          img.width = 618;
+          img.height = 1100;
+          img.loading = 'eager';
+          img.decoding = 'async';
+          try { img.setAttribute('fetchpriority', 'high'); } catch (e) { }
           fig.appendChild(img);
         }
       }
@@ -2403,24 +2449,8 @@ html.rd-lock{overflow:hidden}
         if (mm) {
           flushP();
           var ff = figsById[mm[1]];
-          if (ff) {
-            var bf = document.createElement('figure');
-            bf.className = 'rd-bfig';
-            var bim = document.createElement('img');
-            bim.className = 'rd-bimg';
-            bim.src = ff.src;
-            bim.alt = ff.cap || '';
-            bim.loading = 'lazy';
-            bim.decoding = 'async';
-            bf.appendChild(bim);
-            if (ff.cap) {
-              var bcap = document.createElement('figcaption');
-              bcap.className = 'rd-bcap';
-              bcap.textContent = ff.cap;
-              bf.appendChild(bcap);
-            }
-            body.appendChild(bf);
-          }
+          if (ff) body.appendChild(figNode(ff));
+          else if (!it._detail) body.appendChild(figPlaceholder(mm[1]));
           continue;
         }
         if (!ln) { flushP(); continue; }
@@ -2478,19 +2508,57 @@ html.rd-lock{overflow:hidden}
       rdOpen(idx + 1, push);
     }
     // v22：列表接口不带首图 / 正文插图（太大），点开时再取一次
+    // v26：同一篇只发一次请求（在途请求复用）；回来后不再整页重建，只把占位的图填上
+    function fetchDetail(it) {
+      if (!it) return Promise.resolve(null);
+      if (it._detail) return Promise.resolve(it);
+      if (it._p) return it._p;
+      if (typeof window.supaRpc !== 'function' || it.id == null) return Promise.resolve(it);
+      it._p = window.supaRpc('get_published_article', { p_id: it.id }).then(function (res) {
+        it._p = null;
+        if (res && res.ok === true && res.item) {
+          var d = res.item;
+          it.hero_url = d.hero_url || '';
+          it.hero_data = d.hero_data || '';
+          it.body_figs = d.body_figs || null;
+          it._detail = true;
+        }
+        return it;
+      }, function () { it._p = null; return it; });
+      return it._p;
+    }
+    // v26：详情回来后原地补图（不重建 DOM → 不闪、不跳版）
+    function fillDetail(it) {
+      var himg = rdPage.querySelector('img.rd-img');
+      var hs = heroSrc(it);
+      if (himg) {
+        if (hs) { if (himg.getAttribute('src') !== hs) himg.src = hs; }
+        else {
+          var fg = himg.parentNode;
+          if (fg && fg.className === 'rd-fig' && fg.parentNode) fg.parentNode.removeChild(fg);
+        }
+      } else if (hs) {
+        buildFromData(it);
+        return;
+      }
+      var phs = rdPage.querySelectorAll('.rd-bfig[data-fig]');
+      var fs = parseFigs(it.body_figs);
+      var byId = {};
+      for (var i = 0; i < fs.length; i++) byId[fs[i].id] = fs[i];
+      for (var j = 0; j < phs.length; j++) {
+        var el = phs[j];
+        var f = byId[el.getAttribute('data-fig')];
+        if (!f) { if (el.parentNode) el.parentNode.removeChild(el); continue; }
+        el.parentNode.replaceChild(figNode(f), el);
+      }
+    }
     function loadDetail(it, key) {
       if (it._detail) return;
-      if (typeof window.supaRpc !== 'function' || it.id == null) return;
-      window.supaRpc('get_published_article', { p_id: it.id }).then(function (res) {
-        if (!res || res.ok !== true || !res.item) return;
-        var d = res.item;
-        it.hero_url = d.hero_url || '';
-        it.hero_data = d.hero_data || '';
-        it.body_figs = d.body_figs || null;
-        it._detail = true;
+      fetchDetail(it).then(function () {
+        if (!it._detail) return;
         if (!rdOn || rdKey !== key) return;
-        buildFromData(it);
-      }).catch(function () { });
+        fillDetail(it);
+      });
     }
     function rdClose(fromPop) {
       if (!rdOn) return;
@@ -2519,6 +2587,17 @@ html.rd-lock{overflow:hidden}
     });
     window.addEventListener('popstate', function () { if (rdOn) rdClose(true); });
 
+    // v26：列表渲染完后，在后台把前几篇的详情（首图 / 正文插图）先取回来，
+    // 这样点开文章时图已经在内存里，不用再干等 7~8 秒
+    function prefetchDetail() {
+      if (!PUB.length) return;
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+      if (c && (c.saveData === true || /(^|-)2g$/.test(String(c.effectiveType || '')))) return;
+      setTimeout(function () {
+        if (document.visibilityState === 'hidden') return;
+        for (var i = 0; i < PUB.length && i < 3; i++) fetchDetail(PUB[i]);
+      }, 600);
+    }
     /* v21：从 Supabase 拉已发布文章列表，重建卡片；失败则保留 HTML 里的静态兜底 */
     function loadPublished() {
       if (typeof window.supaRpc !== 'function') return;
@@ -2530,6 +2609,7 @@ html.rd-lock{overflow:hidden}
         for (var i = 0; i < PUB.length; i++) html += cardHtml(PUB[i], i);
         listEl.innerHTML = html;
         bindCards();
+        prefetchDetail();
       }).catch(function () { });
     }
     loadPublished();
