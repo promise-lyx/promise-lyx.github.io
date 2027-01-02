@@ -92,6 +92,17 @@
   #e-body { min-height: 260px; font-size: 14px; line-height: 1.75; }
   .thumb { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
   .thumb img { width: 64px; height: 86px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); }
+  .thumb.wide img { width: 116px; height: 68px; }
+  /* v22：正文插图管理 */
+  #e-figs { display: grid; gap: 8px; margin-top: 8px; }
+  .fig-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .fig-row.miss { border-color: rgba(224,122,122,.55); }
+  .fig-row img { width: 84px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); flex: 0 0 auto; }
+  .fig-row .fig-main { flex: 1 1 140px; min-width: 0; display: grid; gap: 4px; }
+  .fig-row .fig-cap { font-size: 13px; padding: 6px 8px; }
+  .fig-row .fig-id { font-size: 11px; letter-spacing: 0; }
+  .fig-row .fig-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fig-row .fig-flag { font-size: 11px; color: var(--red); min-height: 1em; }
   .filebtn { position: relative; overflow: hidden; }
   .filebtn input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
   .ed-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
@@ -179,21 +190,48 @@
     </div>
 
     <div class="field">
-      <label for="e-cover-url">封面图外链（可选，≤600 字）</label>
+      <label for="e-cover-url">① 列表封面 · 外链（可选，≤600 字）</label>
       <input id="e-cover-url" type="url" maxlength="600" placeholder="https://… 图片地址">
-      <div class="hint">有外链就不用上传；上传的图会压缩后存进数据库。</div>
+      <div class="hint">① 用在首页「文章资讯」列表卡片上的图（竖版更好看）。有外链就不用上传；上传的图会压缩后存进数据库。</div>
     </div>
 
     <div class="field">
-      <label>上传封面图（可选，竖版更好看）</label>
+      <label>① 列表封面 · 上传图片（可选）</label>
       <span class="btn small filebtn">选择图片
         <input id="e-cover-file" type="file" accept="image/*">
       </span>
       <div class="thumb" id="e-cover-thumb" hidden>
-        <img id="e-cover-img" alt="封面预览">
+        <img id="e-cover-img" alt="列表封面预览">
         <span class="muted" id="e-cover-note"></span>
         <button class="btn small bad" id="e-cover-del" type="button">移除图片</button>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="e-hero-url">② 详情页首图 · 外链（可选，≤600 字）</label>
+      <input id="e-hero-url" type="url" maxlength="600" placeholder="https://… 图片地址">
+      <div class="hint">② 点开文章后最上面那张大图（横版更好看）。留空且不上传 = 详情页不显示首图；v21 及以前的老文章仍显示原来的 SVG 首图。</div>
+    </div>
+
+    <div class="field">
+      <label>② 详情页首图 · 上传图片（可选）</label>
+      <span class="btn small filebtn">选择图片
+        <input id="e-hero-file" type="file" accept="image/*">
+      </span>
+      <div class="thumb wide" id="e-hero-thumb" hidden>
+        <img id="e-hero-img" alt="首图预览">
+        <span class="muted" id="e-hero-note"></span>
+        <button class="btn small bad" id="e-hero-del" type="button">移除图片</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>③ 正文插图（可多张，插在段落之间）</label>
+      <span class="btn small filebtn">上传一张插图
+        <input id="e-fig-file" type="file" accept="image/*">
+      </span>
+      <div class="hint">上传后会出现在下面的卡片里（不会自动插入）。点卡片上的「在光标处插入」，正文光标处就会多出一行 <span class="mono">[[img:编号]]</span>。这一行单独占一行就表示「图片插在这里」，渲染时这一行会变成图片 + 下方的图注。想挪位置 = 把这一行剪贴到你想要的地方。</div>
+      <div id="e-figs"></div>
     </div>
 
     <p class="err" id="edit-err" role="alert" hidden></p>
@@ -215,7 +253,9 @@
   var SUPA_KEY = 'sb_publishable_ubSqhuWLvBYVJr5iaeNpFA_sYXPAQpb';
 
   var STORE_KEY = 'promise_admin_v21';
-  var COVER_LIMIT = 1000000;   // 前端压缩目标：data URL 不超过约 100 万字符
+  var COVER_LIMIT = 1000000;   // 列表封面压缩目标：data URL 不超过约 100 万字符
+  var HERO_LIMIT = 1000000;    // 详情页首图压缩目标（同封面）
+  var FIG_LIMIT = 380000;      // 正文插图压缩目标（更小：可插多张，要控制总体积）
   var BODY_MAX = 60000;
 
   var doc = document;
@@ -251,6 +291,14 @@
   var coverImg = q('#e-cover-img');
   var coverNote = q('#e-cover-note');
   var coverDel = q('#e-cover-del');
+  var eHeroUrl = q('#e-hero-url');
+  var eHeroFile = q('#e-hero-file');
+  var heroThumb = q('#e-hero-thumb');
+  var heroImg = q('#e-hero-img');
+  var heroNote = q('#e-hero-note');
+  var heroDel = q('#e-hero-del');
+  var figFile = q('#e-fig-file');
+  var figsBox = q('#e-figs');
   var editHead = q('#edit-head');
   var editErr = q('#edit-err');
   var saveBtn = q('#e-save');
@@ -269,6 +317,10 @@
   var curId = null;          // null = 新建；数字 = 编辑已有文章
   var coverData = '';        // 当前编辑中的上传图片（data URL）
   var coverDataDirty = false; // 是否改动过 cover_data（没改就传 null，后端保持原值）
+  var heroData = '';         // 详情页首图（data URL）
+  var heroDataDirty = false;  // 是否改动过 hero_data
+  var figs = [];             // 正文插图 [{id, src, cap}]，位置由正文里单独一行 [[img:id]] 标记
+  var figsDirty = false;      // 是否改动过 body_figs
 
   var TABS = [
     { v: '', t: '全部' },
@@ -287,6 +339,10 @@
     if (code === 'source_too_long') return '来源不能超过 400 字。';
     if (code === 'cover_too_large') return '封面图太大了（压缩后仍超过上限），换一张小一点的。';
     if (code === 'cover_url_too_long') return '封面图外链不能超过 600 字。';
+    if (code === 'hero_too_large') return '首图太大了（压缩后仍超过上限），换一张小一点的。';
+    if (code === 'hero_url_too_long') return '首图外链不能超过 600 字。';
+    if (code === 'body_figs_too_large') return '正文插图总大小超限了，删掉几张或换小一点的图。';
+    if (code === 'invalid_body_figs') return '正文插图数据异常，请刷新页面后重试。';
     if (code === 'invalid_status') return '状态只能是「已发布」或「草稿」。';
     if (code === 'invalid_date') return '发布日期格式不对（应为 2027-01-02 这种）。';
     if (code === 'failed') return '操作失败，请稍后重试。';
@@ -424,6 +480,18 @@
     return '无';
   }
 
+  function heroLabel(r) {
+    if (r.has_hero_data) return '上传图片';
+    if (r.hero_url) return '外链';
+    if (r.has_fig_svg) return '老文章 SVG 首图（未单独设置）';
+    return '无（详情页不显示首图）';
+  }
+
+  function figsLabel(r) {
+    var n = r.body_figs_len || 0;
+    return n ? ('已插 ' + n + ' 张') : '无';
+  }
+
   function renderItem(r) {
     var card = el('article', 'item');
 
@@ -445,7 +513,9 @@
     row('发布日：', r.published_on || '—');
     row('作者：', r.author || 'promise');
     row('正文：', (r.body_len || 0) + ' 字' + (r.caption ? ' · 有图注' : '') + (r.source ? ' · 有来源' : ''));
-    row('封面：', coverLabel(r) + (r.has_fig_svg ? ' · 正文插图（SVG）' : ''));
+    row('封面：', coverLabel(r));
+    row('首图：', heroLabel(r));
+    row('正文插图：', figsLabel(r));
     row('更新：', fmt(r.updated_at));
     card.appendChild(rows);
 
@@ -571,11 +641,163 @@
     }
   }
 
-  function compressCover(img, cb) {
+  function refreshHeroUI() {
+    var url = String(eHeroUrl.value || '').trim();
+    if (heroData) {
+      heroImg.src = heroData;
+      heroNote.textContent = heroDataDirty ? ('本次上传（压缩后 ' + Math.round(heroData.length / 1024) + ' KB）') : '数据库里已有的图片';
+      heroDel.textContent = '移除图片';
+      heroThumb.hidden = false;
+    } else if (url) {
+      heroImg.src = url;
+      heroNote.textContent = '外链图片（裂图说明地址不可用）';
+      heroDel.textContent = '清空外链';
+      heroThumb.hidden = false;
+    } else {
+      heroImg.removeAttribute('src');
+      heroNote.textContent = '';
+      heroThumb.hidden = true;
+    }
+  }
+
+  // ── v22：正文插图（body_figs = [{id, src, cap}]，位置由正文单独一行 [[img:id]] 标记）──
+  function figMarker(id) { return '[[img:' + id + ']]'; }
+
+  function parseFigs(raw) {
+    var arr = null;
+    if (!raw) return [];
+    if (Object.prototype.toString.call(raw) === '[object Array]') arr = raw;
+    else if (typeof raw === 'string') {
+      try { arr = JSON.parse(raw); } catch (e) { return []; }
+    }
+    if (Object.prototype.toString.call(arr) !== '[object Array]') return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var f = arr[i] || {};
+      var src = typeof f.src === 'string' ? f.src : '';
+      if (!src) continue;
+      out.push({
+        id: String(f.id || ('f' + (i + 1))),
+        src: src,
+        cap: typeof f.cap === 'string' ? f.cap : ''
+      });
+    }
+    return out;
+  }
+
+  function nextFigId() {
+    var used = {};
+    for (var i = 0; i < figs.length; i++) used[figs[i].id] = true;
+    var n = 1;
+    while (used['f' + n]) n++;
+    return 'f' + n;
+  }
+
+  function bodyHasFig(id) {
+    return String(eBody.value || '').indexOf(figMarker(id)) >= 0;
+  }
+
+  function updateAllFigFlags() {
+    var rows = figsBox.querySelectorAll('.fig-row');
+    for (var i = 0; i < rows.length; i++) {
+      var f = figs[i];
+      var flag = rows[i].querySelector('.fig-flag');
+      if (!f || !flag) continue;
+      var used = bodyHasFig(f.id);
+      flag.textContent = used ? '' : '正文里还没用到这张（点「在光标处插入」）';
+      if (used) rows[i].classList.remove('miss'); else rows[i].classList.add('miss');
+    }
+  }
+
+  function renderFigs() {
+    figsBox.innerHTML = '';
+    for (var i = 0; i < figs.length; i++) {
+      (function (f) {
+        var row = el('div', 'fig-row');
+        var im = doc.createElement('img');
+        im.src = f.src;
+        im.alt = '正文插图 ' + f.id;
+        row.appendChild(im);
+
+        var main = el('div', 'fig-main');
+        main.appendChild(el('span', 'fig-id mono', '编号 ' + f.id + ' · 正文里写 ' + figMarker(f.id)));
+
+        var cap = doc.createElement('input');
+        cap.type = 'text';
+        cap.className = 'fig-cap';
+        cap.maxLength = 200;
+        cap.placeholder = '图注（可选，≤200 字）';
+        cap.value = f.cap || '';
+        cap.addEventListener('input', function () { f.cap = this.value; figsDirty = true; });
+        main.appendChild(cap);
+
+        var btns = el('div', 'fig-btns');
+
+        var ins = el('button', 'btn small', '在光标处插入');
+        ins.type = 'button';
+        ins.addEventListener('click', function () { insertFigMarker(f.id); });
+        btns.appendChild(ins);
+
+        var del = el('button', 'btn small bad', '删除这张');
+        del.type = 'button';
+        del.setAttribute('data-armed', '0');
+        del.addEventListener('click', function () {
+          if (del.getAttribute('data-armed') !== '1') {
+            del.setAttribute('data-armed', '1');
+            del.textContent = '确认删除？';
+            setTimeout(function () {
+              if (del.getAttribute('data-armed') === '1') {
+                del.setAttribute('data-armed', '0');
+                del.textContent = '删除这张';
+              }
+            }, 3000);
+            return;
+          }
+          var at = -1;
+          for (var k = 0; k < figs.length; k++) if (figs[k].id === f.id) { at = k; break; }
+          if (at >= 0) figs.splice(at, 1);
+          figsDirty = true;
+          renderFigs();
+          opShow('已删除插图 ' + f.id + '。正文里残留的 ' + figMarker(f.id) + ' 那一行会被首页忽略，也可以手动删掉。', false);
+        });
+        btns.appendChild(del);
+        main.appendChild(btns);
+
+        var flag = el('div', 'fig-flag', '');
+        main.appendChild(flag);
+
+        row.appendChild(main);
+        figsBox.appendChild(row);
+      })(figs[i]);
+    }
+    updateAllFigFlags();
+  }
+
+  // 在正文光标处插入一行 [[img:id]]（单独占一行）
+  function insertFigMarker(id) {
+    var ta = eBody;
+    var v = String(ta.value || '');
+    var s = typeof ta.selectionStart === 'number' ? ta.selectionStart : v.length;
+    var e = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : s;
+    if (e < s) { var t = s; s = e; e = t; }
+    var before = v.slice(0, s);
+    var after = v.slice(e);
+    var ins = figMarker(id);
+    if (before && !/\n$/.test(before)) ins = '\n' + ins;
+    if (after && !/^\n/.test(after)) ins = ins + '\n';
+    ta.value = before + ins + after;
+    var pos = (before + ins).length;
+    try { ta.focus(); ta.setSelectionRange(pos, pos); } catch (err) {}
+    updateBodyCount();
+    updateAllFigFlags();
+  }
+
+  function compressCover(img, cb, opt) {
+    var limit = (opt && opt.limit) || COVER_LIMIT;
+    var maxSide = (opt && opt.maxSide) || 1100;
     var w = img.naturalWidth || img.width || 0;
     var h = img.naturalHeight || img.height || 0;
     if (!w || !h) { cb('decode_fail'); return; }
-    var maxSide = 1100;
     var qy = 0.86;
     var tries = 0;
     (function step() {
@@ -592,7 +814,7 @@
       ctx.drawImage(img, 0, 0, cw, ch);
       var out = '';
       try { out = cv.toDataURL('image/jpeg', qy); } catch (e) { cb('decode_fail'); return; }
-      if (out.length <= COVER_LIMIT || tries >= 9) { cb(null, out, cw, ch); return; }
+      if (out.length <= limit || tries >= 9) { cb(null, out, cw, ch); return; }
       tries++;
       if (qy > 0.5) qy = Math.max(0.5, qy - 0.1);
       else maxSide = Math.max(320, Math.round(maxSide * 0.82));
@@ -617,6 +839,11 @@
       eCoverUrl.value = '';
       coverData = '';
       coverDataDirty = false;
+      eHeroUrl.value = '';
+      heroData = '';
+      heroDataDirty = false;
+      figs = [];
+      figsDirty = false;
       delBtn.hidden = true;
     } else {
       curId = it.id;
@@ -632,6 +859,11 @@
       eCoverUrl.value = it.cover_url || '';
       coverData = it.cover_data ? String(it.cover_data) : '';
       coverDataDirty = false;
+      eHeroUrl.value = it.hero_url || '';
+      heroData = it.hero_data ? String(it.hero_data) : '';
+      heroDataDirty = false;
+      figs = parseFigs(it.body_figs);
+      figsDirty = false;
       delBtn.hidden = false;
       delBtn.setAttribute('data-armed', '0');
       delBtn.textContent = '删除这篇文章';
@@ -639,6 +871,8 @@
 
     updateBodyCount();
     refreshCoverUI();
+    refreshHeroUI();
+    renderFigs();
     showEdit();
     try { eTitle.focus(); } catch (e) {}
   }
@@ -677,6 +911,7 @@
     var date = String(eDate.value || '').trim();
     var status = eStatus.value === 'draft' ? 'draft' : 'published';
     var coverUrl = String(eCoverUrl.value || '').trim();
+    var heroUrl = String(eHeroUrl.value || '').trim();
 
     if (!title) { editErrShow('标题不能为空。'); try { eTitle.focus(); } catch (e) {} return; }
     if (title.length > 150) { editErrShow('标题不能超过 150 字（现在 ' + title.length + ' 字）。'); return; }
@@ -687,6 +922,18 @@
     if (coverUrl.length > 600) { editErrShow('封面图外链不能超过 600 字。'); return; }
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { editErrShow('发布日期格式不对（应为 2027-01-02 这种）。'); return; }
     if (coverData && coverData.length > 3000000) { editErrShow('封面图太大了，换一张小一点的。'); return; }
+    if (heroUrl.length > 600) { editErrShow('首图外链不能超过 600 字。'); return; }
+    if (heroData && heroData.length > 3000000) { editErrShow('首图太大了，换一张小一点的。'); return; }
+
+    var figsJson = '';
+    if (figs.length) {
+      var slim = [];
+      for (var fi = 0; fi < figs.length; fi++) {
+        slim.push({ id: figs[fi].id, src: figs[fi].src, cap: figs[fi].cap || '' });
+      }
+      try { figsJson = JSON.stringify(slim); } catch (e) { editErrShow('正文插图数据异常，请刷新页面后重试。'); return; }
+      if (figsJson.length > 9000000) { editErrShow('正文插图总大小超限（超过约 9 MB），请删掉几张或换小一点的图。'); return; }
+    }
 
     saveBusy = true;
     saveBtn.disabled = true;
@@ -705,7 +952,10 @@
       p_status: status,
       p_cover_url: coverUrl,
       // 新建：直接写；编辑：只有改过才传（传 null 表示不改）
-      p_cover_data: curId === null ? (coverData || '') : (coverDataDirty ? coverData : null)
+      p_cover_data: curId === null ? (coverData || '') : (coverDataDirty ? coverData : null),
+      p_hero_url: heroUrl,
+      p_hero_data: curId === null ? (heroData || '') : (heroDataDirty ? heroData : null),
+      p_body_figs: curId === null ? (figsJson || '') : (figsDirty ? (figsJson || '') : null)
     };
 
     rpc('admin_save_article', payload).then(function (res) {
@@ -722,6 +972,10 @@
       curId = null;
       coverData = '';
       coverDataDirty = false;
+      heroData = '';
+      heroDataDirty = false;
+      figs = [];
+      figsDirty = false;
       showMain();
       loadList(true, m);
     }).catch(function (e) {
@@ -779,8 +1033,12 @@
   });
   newTopBtn.addEventListener('click', function () { openEditor(null); });
 
-  eBody.addEventListener('input', updateBodyCount);
+  eBody.addEventListener('input', function () {
+    updateBodyCount();
+    updateAllFigFlags();
+  });
   eCoverUrl.addEventListener('input', refreshCoverUI);
+  eHeroUrl.addEventListener('input', refreshHeroUI);
 
   // 选了本地图片 → 读取 → 压缩 → 填进 coverData
   eCoverFile.addEventListener('change', function () {
@@ -822,6 +1080,74 @@
     refreshCoverUI();
   });
 
+  // v22：详情页首图（② 上传）
+  eHeroFile.addEventListener('change', function () {
+    var f = eHeroFile.files && eHeroFile.files[0];
+    try { eHeroFile.value = ''; } catch (e) {}
+    if (!f) return;
+    if (!/^image\//.test(f.type || '')) { opShow(errText('not_image'), true); return; }
+    if (f.size > 12 * 1024 * 1024) { opShow(errText('file_too_big'), true); return; }
+
+    opShow('正在压缩这张图片…', false);
+    var fr = new FileReader();
+    fr.onerror = function () { opShow(errText('decode_fail'), true); refreshHeroUI(); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { opShow(errText('decode_fail'), true); refreshHeroUI(); };
+      img.onload = function () {
+        compressCover(img, function (err, out, cw, ch) {
+          if (err) { opShow(errText(err), true); refreshHeroUI(); return; }
+          heroData = out;
+          heroDataDirty = true;
+          eHeroUrl.value = '';
+          refreshHeroUI();
+          opShow('首图已压缩为 ' + cw + '×' + ch + '，约 ' + Math.round(out.length / 1024) + ' KB。', false);
+        }, { limit: HERO_LIMIT, maxSide: 1100 });
+      };
+      img.src = String(fr.result || '');
+    };
+    fr.readAsDataURL(f);
+  });
+
+  heroDel.addEventListener('click', function () {
+    if (heroData) {
+      heroData = '';
+      heroDataDirty = true;
+    } else {
+      eHeroUrl.value = '';
+    }
+    refreshHeroUI();
+  });
+
+  // v22：正文插图（③ 上传 → 生成编号 → 由用户点「在光标处插入」）
+  figFile.addEventListener('change', function () {
+    var f = figFile.files && figFile.files[0];
+    try { figFile.value = ''; } catch (e) {}
+    if (!f) return;
+    if (!/^image\//.test(f.type || '')) { opShow(errText('not_image'), true); return; }
+    if (f.size > 12 * 1024 * 1024) { opShow(errText('file_too_big'), true); return; }
+
+    opShow('正在压缩这张插图…', false);
+    var fr = new FileReader();
+    fr.onerror = function () { opShow(errText('decode_fail'), true); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { opShow(errText('decode_fail'), true); };
+      img.onload = function () {
+        compressCover(img, function (err, out, cw, ch) {
+          if (err) { opShow(errText(err), true); return; }
+          var id = nextFigId();
+          figs.push({ id: id, src: out, cap: '' });
+          figsDirty = true;
+          renderFigs();
+          opShow('插图 ' + id + ' 已加入（' + cw + '×' + ch + '，约 ' + Math.round(out.length / 1024) + ' KB）。点这一行的「在光标处插入」把它插进正文。', false);
+        }, { limit: FIG_LIMIT, maxSide: 800 });
+      };
+      img.src = String(fr.result || '');
+    };
+    fr.readAsDataURL(f);
+  });
+
   saveBtn.addEventListener('click', doSave);
   cancelBtn.addEventListener('click', function () {
     opShow('', false);
@@ -834,6 +1160,10 @@
       curId = null;
       coverData = '';
       coverDataDirty = false;
+      heroData = '';
+      heroDataDirty = false;
+      figs = [];
+      figsDirty = false;
       showMain();
       loadList(true, '已删除 #' + gone);
     });
