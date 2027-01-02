@@ -607,7 +607,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 }
 
 /* ---------- v15：文章资讯列表（参考信息流版式：大图 → 标题 → 摘要 → 日期，可滚动） ---------- */
-.hfeed{--npad:clamp(22px,5.6vw,92px);padding-left:0;padding-right:0}
+.hfeed{--npad:clamp(22px,5.6vw,92px);padding-top:env(safe-area-inset-top);padding-left:0;padding-right:0}
 .hfeed .hinner{max-width:none;padding-left:var(--npad);padding-right:var(--npad)}
 .np-list{margin:0}
 .np-item{margin:0}
@@ -880,13 +880,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 
   <div class="hmain" id="hmain">
     <section class="hpage is-on hfeed" data-p="article" aria-labelledby="hp-t-article">
-      <div class="hinner">
-        <p class="hno"><span class="hno-n">01</span><span class="hno-o">/ 06</span></p>
-        <h2 class="ht" id="hp-t-article">文章资讯</h2>
-        <p class="hen">Articles</p>
-        <span class="hrule" aria-hidden="true"></span>
-        <p class="hdesc">promise的文章与资讯，都会陆续更新在这里。</p>
-      </div>
+      <h2 class="sr-only" id="hp-t-article">文章资讯</h2>
 
       <div class="np-list">
 
