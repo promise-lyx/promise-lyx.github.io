@@ -614,6 +614,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .np-item + .np-item{margin-top:clamp(10px,2.6vw,26px);padding-top:clamp(22px,5.6vw,46px);border-top:1px solid #111}
 .np-fig{display:block;width:100%;margin:0;aspect-ratio:17 / 24;overflow:hidden;background:#e8effb}
 .np-fig svg{display:block;width:100%;height:100%}
+.np-img{display:block;width:100%;height:100%;object-fit:cover}
 .np-body{padding:clamp(16px,4.4vw,28px) var(--npad) clamp(20px,5vw,34px)}
 .np-title{margin:0 0 clamp(8px,2.1vw,12px);font-size:clamp(20px,5.4vw,32px);line-height:1.34;font-weight:700;letter-spacing:.005em;color:#111}
 .np-exc{margin:0;font-size:clamp(14px,3.7vw,17px);line-height:1.8;color:#55554f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
@@ -650,6 +651,7 @@ html.is-home body.is-ready .page{opacity:0;pointer-events:none}
 .rd-t{margin:0 0 clamp(24px,8.9vw,34px);font-size:clamp(23px,7.4vw,28px);line-height:1.4;font-weight:700;letter-spacing:0;color:#000;text-wrap:balance}
 .rd-fig{margin:0}
 .rd-fig svg{display:block;width:100%;height:auto;background:#dfe5ec}
+.rd-img{display:block;width:100%;height:auto;background:#dfe5ec}
 .rd-cap{margin:clamp(24px,8.9vw,34px) 0 0;font-size:clamp(12.5px,3.6vw,13.5px);line-height:1.45;color:#666;text-align:left}
 .rd-mast{margin:clamp(22px,8.3vw,32px) 0 0;font-size:clamp(13px,3.9vw,14.5px);line-height:1.45;letter-spacing:.01em;color:#000}
 .rd-dt{margin:clamp(20px,7.8vw,30px) 0 0;font-size:clamp(13px,4vw,14.5px);line-height:1.45;letter-spacing:.01em;color:#000;font-variant-numeric:tabular-nums}
@@ -2211,29 +2213,163 @@ html.rd-lock{overflow:hidden}
     syncGate();
     modal.classList.add('is-open');
   }
+  window.supaRpc = supaRpc;
+  window.SUPA_URL = SUPA_URL;
+  window.SUPA_KEY = SUPA_KEY;
 })();
-  /* ---------- v18：文章详情阅读页（点击列表卡片打开，返回键/ESC 关闭） ---------- */
+  /* ---------- v18 + v21：文章详情阅读页（v21 起列表与正文由 Supabase articles 表驱动） ---------- */
   (function () {
     var rd = document.getElementById('rd');
     if (!rd) return;
     var rdPage = document.getElementById('rd-page');
     var rdBack = document.getElementById('rd-back');
+    var listEl = document.querySelector('.np-list');
     var lastFocus = null;
     var rdOn = false;
+    var PUB = [];
+    var MARK = '<span class="np-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></svg></span>';
 
-    function rdOpen(id, push) {
-      var tpl = document.getElementById('rd-t-' + id);
-      if (!tpl) return;
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&qu' + 'ot;');
+    }
+    function cnDate(s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s == null ? '' : s));
+      if (!m) return String(s == null ? '' : s);
+      return m[1] + '年' + parseInt(m[2], 10) + '月' + parseInt(m[3], 10) + '日';
+    }
+    function mediaSrc(it) {
+      var d = it && it.cover_data ? String(it.cover_data) : '';
+      var u = it && it.cover_url ? String(it.cover_url) : '';
+      return d || u;
+    }
+    function listFigHtml(it) {
+      var svg = it && it.cover_svg ? String(it.cover_svg) : '';
+      if (svg) return '<figure class="np-fig" aria-hidden="true">' + svg + '</figure>';
+      var src = mediaSrc(it);
+      if (src) return '<figure class="np-fig" aria-hidden="true"><img class="np-img" src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></figure>';
+      return '<figure class="np-fig" aria-hidden="true"></figure>';
+    }
+    function cardHtml(it, i) {
+      return '<article class="np-item" data-idx="' + i + '">' + listFigHtml(it) +
+        '<div class="np-body"><h3 class="np-title">' + esc(it.title) + '</h3>' +
+        '<p class="np-exc">' + esc(it.excerpt) + '</p>' +
+        '<p class="np-meta"><time class="np-date" datetime="' + esc(it.published_on || '') + '">' + esc(cnDate(it.published_on)) + '</time>' + MARK + '</p></div></article>';
+    }
+    function bindCards() {
+      if (!listEl) return;
+      var items = listEl.querySelectorAll('.np-item');
+      for (var i = 0; i < items.length; i++) {
+        (function (el, n) {
+          var t = el.querySelector('.np-title');
+          var label = t ? t.textContent : '';
+          el.setAttribute('role', 'button');
+          el.setAttribute('tabindex', '0');
+          if (label) el.setAttribute('aria-label', '阅读文章：' + label);
+          el.addEventListener('click', function () { openItem(n, true); });
+          el.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openItem(n, true); }
+          });
+        })(items[i], i);
+      }
+    }
+    function buildFromData(it) {
       while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
-      rdPage.appendChild(tpl.content.cloneNode(true));
+
+      var h = document.createElement('h1');
+      h.className = 'rd-t';
+      h.textContent = it.title || '';
+      rdPage.appendChild(h);
+
+      var fig = document.createElement('figure');
+      fig.className = 'rd-fig';
+      var svg = it.fig_svg ? String(it.fig_svg) : '';
+      if (svg) {
+        var box = document.createElement('div');
+        box.innerHTML = svg;
+        while (box.firstChild) fig.appendChild(box.firstChild);
+      } else {
+        var src = mediaSrc(it);
+        if (src) {
+          var img = document.createElement('img');
+          img.className = 'rd-img';
+          img.src = src;
+          img.alt = '';
+          fig.appendChild(img);
+        }
+      }
+      if (it.caption) {
+        var cap = document.createElement('figcaption');
+        cap.className = 'rd-cap';
+        cap.textContent = it.caption;
+        fig.appendChild(cap);
+      }
+      if (fig.firstChild) rdPage.appendChild(fig);
+
+      var mast = document.createElement('p');
+      mast.className = 'rd-mast';
+      mast.textContent = it.author || 'promise';
+      rdPage.appendChild(mast);
+
+      var dt = document.createElement('p');
+      dt.className = 'rd-dt';
+      dt.textContent = cnDate(it.published_on);
+      rdPage.appendChild(dt);
+
+      var body = document.createElement('div');
+      body.className = 'rd-body';
+      var paras = String(it.body || '').split(/\n[ \t]*\n+/);
+      for (var i = 0; i < paras.length; i++) {
+        var tx = paras[i].replace(/^\s+|\s+$/g, '');
+        if (!tx) continue;
+        var p = document.createElement('p');
+        p.textContent = tx;
+        body.appendChild(p);
+      }
+      rdPage.appendChild(body);
+
+      var hr = document.createElement('hr');
+      hr.className = 'rd-end';
+      rdPage.appendChild(hr);
+
+      var by = document.createElement('p');
+      by.className = 'rd-by';
+      by.textContent = it.author || 'promise';
+      rdPage.appendChild(by);
+
+      if (it.source) {
+        var s = document.createElement('p');
+        s.className = 'rd-src';
+        s.textContent = it.source;
+        rdPage.appendChild(s);
+      }
+    }
+    function afterOpen(key, push) {
       lastFocus = document.activeElement;
       rd.hidden = false;
       rd.setAttribute('aria-hidden', 'false');
       rd.scrollTop = 0;
       rdOn = true;
       document.documentElement.classList.add('rd-lock');
-      if (push) { try { history.pushState({ rd: id }, ''); } catch (e) { } }
+      if (push) { try { history.pushState({ rd: key }, ''); } catch (e) { } }
       try { rdBack.focus(); } catch (e) { }
+    }
+    function rdOpen(id, push) {
+      var tpl = document.getElementById('rd-t-' + id);
+      if (!tpl) return;
+      while (rdPage.firstChild) rdPage.removeChild(rdPage.firstChild);
+      rdPage.appendChild(tpl.content.cloneNode(true));
+      afterOpen(String(id), push);
+    }
+    function openItem(idx, push) {
+      var it = PUB[idx];
+      if (it) {
+        buildFromData(it);
+        afterOpen('d' + idx, push);
+        return;
+      }
+      rdOpen(idx + 1, push);
     }
     function rdClose(fromPop) {
       if (!rdOn) return;
@@ -2246,26 +2382,27 @@ html.rd-lock{overflow:hidden}
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { } }
     }
 
-    var items = document.querySelectorAll('.np-item');
-    for (var i = 0; i < items.length; i++) {
-      (function (el, n) {
-        var t = el.querySelector('.np-title');
-        var label = t ? t.textContent : '';
-        el.setAttribute('role', 'button');
-        el.setAttribute('tabindex', '0');
-        if (label) el.setAttribute('aria-label', '阅读文章：' + label);
-        el.addEventListener('click', function () { rdOpen(String(n), true); });
-        el.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); rdOpen(String(n), true); }
-        });
-      })(items[i], i + 1);
-    }
-
+    bindCards();
     rdBack.addEventListener('click', function () { rdClose(false); });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && rdOn) rdClose(false);
     });
     window.addEventListener('popstate', function () { if (rdOn) rdClose(true); });
+
+    /* v21：从 Supabase 拉已发布文章列表，重建卡片；失败则保留 HTML 里的静态兜底 */
+    function loadPublished() {
+      if (typeof window.supaRpc !== 'function') return;
+      window.supaRpc('list_published_articles', { p_limit: 50 }).then(function (res) {
+        if (!res || !res.ok || !res.items || !res.items.length) return;
+        PUB = res.items;
+        if (!listEl) return;
+        var html = '';
+        for (var i = 0; i < PUB.length; i++) html += cardHtml(PUB[i], i);
+        listEl.innerHTML = html;
+        bindCards();
+      }).catch(function () { });
+    }
+    loadPublished();
   })();
 
 </script>

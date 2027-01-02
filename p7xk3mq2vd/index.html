@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1115">
+<title>文章后台</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a20;
+    --card2: #1d2129;
+    --line: #2a2f3a;
+    --text: #e8e6e1;
+    --muted: #9aa0aa;
+    --accent: #d8b06a;
+    --green: #6fbf8e;
+    --red: #e07a7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 15px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    padding: 18px 14px 60px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+  header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  #who { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--card2);
+    color: var(--text); border-radius: 8px; padding: 8px 14px; font-size: 14px;
+    text-decoration: none; display: inline-block;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+  .btn.ok { background: rgba(111,191,142,.16); border-color: rgba(111,191,142,.5); color: var(--green); }
+  .btn.bad { background: rgba(224,122,122,.14); border-color: rgba(224,122,122,.45); color: var(--red); }
+  .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 7px; }
+  input, textarea, select {
+    font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%;
+  }
+  select { appearance: none; -webkit-appearance: none; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 44px; }
+  .err { color: var(--red); font-size: 13px; margin: 8px 0 0; }
+  .msg { color: var(--green); font-size: 13px; margin: 0 0 10px; word-break: break-all; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .4px; }
+
+  #login-view { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px; margin-top: 8vh; }
+  #login-view h2 { margin: 0 0 6px; font-size: 17px; }
+  #login-view p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  #login-view input { margin-bottom: 12px; }
+  #login-view .btn { width: 100%; padding: 11px; }
+
+  #main-view { margin-top: 4px; }
+  #stats { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #tabs .tab {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 13px;
+  }
+  #tabs .tab.on { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; }
+
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; margin-bottom: 12px; }
+  .item .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .badge.published { color: var(--green); border-color: rgba(111,191,142,.5); background: rgba(111,191,142,.12); }
+  .badge.draft { color: var(--accent); border-color: rgba(216,176,106,.5); background: rgba(216,176,106,.1); }
+  .item .code { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .item .name { font-size: 16px; font-weight: 600; margin: 2px 0 4px; word-break: break-word; }
+  .item .exc { font-size: 13.5px; color: var(--muted); margin: 0 0 6px; word-break: break-word; }
+  .item .rows { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .item .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 14px; }
+  .loading { text-align: center; color: var(--muted); padding: 24px 0; font-size: 14px; }
+
+  #edit-view { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 14px; }
+  #edit-view h2 { margin: 0 0 12px; font-size: 17px; }
+  .field { margin-bottom: 12px; }
+  .field > label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .grid2 { display: flex; gap: 8px; flex-wrap: wrap; }
+  .grid2 .field { flex: 1 1 140px; min-width: 0; }
+  #e-body { min-height: 260px; font-size: 14px; line-height: 1.75; }
+  .thumb { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .thumb img { width: 64px; height: 86px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); }
+  .filebtn { position: relative; overflow: hidden; }
+  .filebtn input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+  .ed-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 400px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    .item .code { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>文章后台</h1>
+      <div class="sub" id="hdr-sub">promise-lyx.github.io · 仅限本人使用</div>
+    </div>
+    <div id="who" hidden>
+      <a class="btn" href="/" target="_blank" rel="noopener">首页</a>
+      <button class="btn" id="new-top" type="button">写文章</button>
+      <button class="btn" id="refresh" type="button">刷新</button>
+      <button class="btn" id="logout" type="button">退出</button>
+    </div>
+  </header>
+
+  <section id="login-view">
+    <h2>请输入管理口令</h2>
+    <p>口令与审核台相同（v9 的 admin_config），只保存在本设备浏览器本次会话中。</p>
+    <input id="pw" type="password" autocomplete="off" placeholder="管理口令" aria-label="管理口令">
+    <button class="btn primary" id="login-btn" type="button">进入文章后台</button>
+    <p class="err" id="login-err" role="alert" hidden></p>
+  </section>
+
+  <section id="main-view" hidden>
+    <div id="stats"></div>
+    <nav id="tabs" aria-label="按状态筛选"></nav>
+    <p class="msg" id="op-msg" role="status" hidden></p>
+    <div id="list"></div>
+  </section>
+
+  <section id="edit-view" hidden>
+    <h2 id="edit-head">写新文章</h2>
+
+    <div class="field">
+      <label for="e-title">标题（必填，≤150 字）</label>
+      <input id="e-title" type="text" maxlength="150" placeholder="文章标题">
+    </div>
+
+    <div class="field">
+      <label for="e-excerpt">摘要（首页列表里的一句话，≤400 字）</label>
+      <textarea id="e-excerpt" rows="2" maxlength="400" placeholder="一句话说清这篇写了什么"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="e-body">正文（段落之间空一行，≤60000 字）</label>
+      <textarea id="e-body" rows="14" placeholder="第一段……&#10;&#10;第二段……"></textarea>
+      <div class="hint" id="body-count">已 0 字</div>
+    </div>
+
+    <div class="field">
+      <label for="e-caption">图注（阅读页图片下面那行小字，可选，≤400 字）</label>
+      <input id="e-caption" type="text" maxlength="400">
+    </div>
+
+    <div class="field">
+      <label for="e-source">来源（阅读页末尾那行，可选，≤400 字）</label>
+      <input id="e-source" type="text" maxlength="400" placeholder="例如：写于 2027 年 1 月">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="e-author">作者</label>
+        <input id="e-author" type="text" placeholder="promise">
+      </div>
+      <div class="field">
+        <label for="e-date">发布日期（留空 = 今天 / 不改）</label>
+        <input id="e-date" type="date">
+      </div>
+      <div class="field">
+        <label for="e-status">状态</label>
+        <select id="e-status">
+          <option value="published">已发布（保存后首页可见）</option>
+          <option value="draft">草稿（首页不显示）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="e-cover-url">封面图外链（可选，≤600 字）</label>
+      <input id="e-cover-url" type="url" maxlength="600" placeholder="https://… 图片地址">
+      <div class="hint">有外链就不用上传；上传的图会压缩后存进数据库。</div>
+    </div>
+
+    <div class="field">
+      <label>上传封面图（可选，竖版更好看）</label>
+      <span class="btn small filebtn">选择图片
+        <input id="e-cover-file" type="file" accept="image/*">
+      </span>
+      <div class="thumb" id="e-cover-thumb" hidden>
+        <img id="e-cover-img" alt="封面预览">
+        <span class="muted" id="e-cover-note"></span>
+        <button class="btn small bad" id="e-cover-del" type="button">移除图片</button>
+      </div>
+    </div>
+
+    <p class="err" id="edit-err" role="alert" hidden></p>
+
+    <div class="ed-actions">
+      <button class="btn primary" id="e-save" type="button">保存</button>
+      <button class="btn" id="e-cancel" type="button">返回列表</button>
+      <button class="btn bad" id="e-del" type="button" hidden>删除这篇文章</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ⚠️ 与站点 index.html / 审核台填同一份 Supabase 配置
+  var SUPA_URL = 'https://ffaveinoxyhvrkhyqeef.supabase.co';
+  var SUPA_KEY = 'sb_publishable_ubSqhuWLvBYVJr5iaeNpFA_sYXPAQpb';
+
+  var STORE_KEY = 'promise_admin_v21';
+  var COVER_LIMIT = 1000000;   // 前端压缩目标：data URL 不超过约 100 万字符
+  var BODY_MAX = 60000;
+
+  var doc = document;
+  function q(s) { return doc.querySelector(s); }
+
+  var loginView = q('#login-view');
+  var mainView = q('#main-view');
+  var editView = q('#edit-view');
+  var pw = q('#pw');
+  var loginBtn = q('#login-btn');
+  var loginErr = q('#login-err');
+  var who = q('#who');
+  var stats = q('#stats');
+  var tabs = q('#tabs');
+  var list = q('#list');
+  var opMsg = q('#op-msg');
+  var refreshBtn = q('#refresh');
+  var logoutBtn = q('#logout');
+  var newTopBtn = q('#new-top');
+
+  var eTitle = q('#e-title');
+  var eExcerpt = q('#e-excerpt');
+  var eBody = q('#e-body');
+  var bodyCount = q('#body-count');
+  var eCaption = q('#e-caption');
+  var eSource = q('#e-source');
+  var eAuthor = q('#e-author');
+  var eDate = q('#e-date');
+  var eStatus = q('#e-status');
+  var eCoverUrl = q('#e-cover-url');
+  var eCoverFile = q('#e-cover-file');
+  var coverThumb = q('#e-cover-thumb');
+  var coverImg = q('#e-cover-img');
+  var coverNote = q('#e-cover-note');
+  var coverDel = q('#e-cover-del');
+  var editHead = q('#edit-head');
+  var editErr = q('#edit-err');
+  var saveBtn = q('#e-save');
+  var cancelBtn = q('#e-cancel');
+  var delBtn = q('#e-del');
+
+  var adminKey = '';
+  var statusFilter = '';
+  var items = [];
+  var loginBusy = false;
+  var actBusy = false;
+  var saveBusy = false;
+  var openBusy = false;
+  var msgTimer = 0;
+
+  var curId = null;          // null = 新建；数字 = 编辑已有文章
+  var coverData = '';        // 当前编辑中的上传图片（data URL）
+  var coverDataDirty = false; // 是否改动过 cover_data（没改就传 null，后端保持原值）
+
+  var TABS = [
+    { v: '', t: '全部' },
+    { v: 'published', t: '已发布' },
+    { v: 'draft', t: '草稿' }
+  ];
+
+  function errText(code) {
+    if (code === 'unauthorized') return '口令错误或已失效，请重新登录。';
+    if (code === 'not_found') return '未找到这篇文章（可能已被删除）。';
+    if (code === 'invalid_title') return '标题不能为空。';
+    if (code === 'title_too_long') return '标题不能超过 150 字。';
+    if (code === 'excerpt_too_long') return '摘要不能超过 400 字。';
+    if (code === 'body_too_long') return '正文不能超过 60000 字。';
+    if (code === 'caption_too_long') return '图注不能超过 400 字。';
+    if (code === 'source_too_long') return '来源不能超过 400 字。';
+    if (code === 'cover_too_large') return '封面图太大了（压缩后仍超过上限），换一张小一点的。';
+    if (code === 'cover_url_too_long') return '封面图外链不能超过 600 字。';
+    if (code === 'invalid_status') return '状态只能是「已发布」或「草稿」。';
+    if (code === 'invalid_date') return '发布日期格式不对（应为 2027-01-02 这种）。';
+    if (code === 'failed') return '操作失败，请稍后重试。';
+    if (code === 'unconfigured') return '尚未填写 SUPA_URL / SUPA_KEY（见页面源码顶部）。';
+    if (code === 'http') return '服务异常，请稍后重试。';
+    if (code === 'not_image') return '请选择图片文件（jpg / png / webp）。';
+    if (code === 'file_too_big') return '图片文件超过 12MB，请先自己压缩再上传。';
+    if (code === 'decode_fail') return '这张图片无法压缩（格式不支持），换一张试试。';
+    return '网络异常，请稍后重试。';
+  }
+
+  function rpc(fn, body) {
+    if (!SUPA_URL || !SUPA_KEY) return Promise.reject({ code: 'unconfigured' });
+    var base = String(SUPA_URL).replace(/\/+$/, '');
+    return fetch(base + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (!r.ok) throw { code: 'http', status: r.status };
+      return r.json();
+    });
+  }
+
+  function el(tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function fmt(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function todayStr() {
+    var d = new Date();
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function showLogin() {
+    adminKey = '';
+    mainView.hidden = true;
+    editView.hidden = true;
+    who.hidden = true;
+    loginView.hidden = false;
+    setTimeout(function () { try { pw.focus(); } catch (e) {} }, 60);
+  }
+
+  function showMain() {
+    loginView.hidden = true;
+    editView.hidden = true;
+    mainView.hidden = false;
+    who.hidden = false;
+  }
+
+  function showEdit() {
+    loginView.hidden = true;
+    mainView.hidden = true;
+    editView.hidden = false;
+    who.hidden = false;
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function loginErrShow(text) {
+    loginErr.textContent = text || '';
+    loginErr.hidden = !text;
+  }
+
+  function editErrShow(text) {
+    editErr.textContent = text || '';
+    editErr.hidden = !text;
+  }
+
+  function opShow(text, isErr) {
+    opMsg.textContent = text || '';
+    opMsg.style.color = isErr ? 'var(--red)' : 'var(--green)';
+    opMsg.hidden = !text;
+    if (msgTimer) clearTimeout(msgTimer);
+    if (text) msgTimer = setTimeout(function () { opMsg.hidden = true; }, 6000);
+  }
+
+  function authFail() {
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+    opShow('', false);
+    showLogin();
+    loginErrShow('口令不正确或已失效，请重新登录。');
+  }
+
+  function renderTabs() {
+    tabs.innerHTML = '';
+    for (var i = 0; i < TABS.length; i++) {
+      var t = TABS[i];
+      var b = el('button', 'tab' + (statusFilter === t.v ? ' on' : ''), t.t);
+      b.type = 'button';
+      b.setAttribute('data-v', t.v);
+      b.addEventListener('click', function () {
+        statusFilter = this.getAttribute('data-v');
+        renderTabs();
+        loadList(false);
+      });
+      tabs.appendChild(b);
+    }
+  }
+
+  function setCardBusy(card, on) {
+    var bs = card.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = on;
+  }
+
+  function statsText() {
+    if (!statusFilter) {
+      var p = 0, d = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].status === 'draft') d++; else p++;
+      }
+      return '共 ' + items.length + ' 篇（已发布 ' + p + ' · 草稿 ' + d + '）' + (items.length >= 200 ? ' · 仅显示前 200 篇' : '');
+    }
+    return '当前显示 ' + items.length + ' 篇（' + (statusFilter === 'draft' ? '草稿' : '已发布') + '）' + (items.length >= 200 ? ' · 仅显示前 200 篇' : '');
+  }
+
+  function coverLabel(r) {
+    if (r.has_cover_data) return '上传图片';
+    if (r.cover_url) return '外链';
+    if (r.has_cover_svg) return '原插图（SVG）';
+    return '无';
+  }
+
+  function renderItem(r) {
+    var card = el('article', 'item');
+
+    var top = el('div', 'top');
+    top.appendChild(el('span', 'badge ' + (r.status === 'draft' ? 'draft' : 'published'), r.status === 'draft' ? '草稿' : '已发布'));
+    top.appendChild(el('span', 'code mono', '#' + r.id));
+    card.appendChild(top);
+
+    card.appendChild(el('div', 'name', r.title || '（无标题）'));
+    card.appendChild(el('div', 'exc', r.excerpt ? r.excerpt : '（还没有摘要，首页列表里会留白）'));
+
+    var rows = el('div', 'rows');
+    function row(label, val) {
+      var d = el('div', 'row');
+      d.appendChild(el('b', '', label));
+      d.appendChild(doc.createTextNode(String(val)));
+      rows.appendChild(d);
+    }
+    row('发布日：', r.published_on || '—');
+    row('作者：', r.author || 'promise');
+    row('正文：', (r.body_len || 0) + ' 字' + (r.caption ? ' · 有图注' : '') + (r.source ? ' · 有来源' : ''));
+    row('封面：', coverLabel(r) + (r.has_fig_svg ? ' · 正文插图（SVG）' : ''));
+    row('更新：', fmt(r.updated_at));
+    card.appendChild(rows);
+
+    var btns = el('div', 'btns');
+
+    var eb = el('button', 'btn small', '编辑');
+    eb.type = 'button';
+    eb.addEventListener('click', function () { openEditor(r.id); });
+    btns.appendChild(eb);
+
+    if (r.status === 'published') {
+      var lb = el('a', 'btn small', '在首页查看');
+      lb.href = '/';
+      lb.target = '_blank';
+      lb.rel = 'noopener';
+      btns.appendChild(lb);
+    }
+
+    var db = el('button', 'btn small bad', '删除');
+    db.type = 'button';
+    db.addEventListener('click', function () { delArticle(r.id, r.title, card, db); });
+    btns.appendChild(db);
+
+    card.appendChild(btns);
+    return card;
+  }
+
+  function renderList() {
+    list.innerHTML = '';
+    if (!items.length) {
+      list.appendChild(el('div', 'empty', statusFilter === 'draft' ? '还没有草稿。' : '还没有文章，点右上角「写文章」开始。'));
+      return;
+    }
+    for (var i = 0; i < items.length; i++) list.appendChild(renderItem(items[i]));
+  }
+
+  function loadList(keepMsg, showText) {
+    if (!adminKey) { showLogin(); return; }
+    list.innerHTML = '';
+    list.appendChild(el('div', 'loading', '加载中…'));
+    rpc('admin_list_articles', {
+      p_admin: adminKey,
+      p_status: statusFilter || null,
+      p_limit: 200
+    }).then(function (res) {
+      if (!res || res.ok !== true) {
+        if (res && res.error === 'unauthorized') { authFail(); return; }
+        list.innerHTML = '';
+        list.appendChild(el('div', 'empty', errText(res && res.error)));
+        return;
+      }
+      items = res.items || [];
+      stats.textContent = statsText();
+      renderTabs();
+      renderList();
+      showMain();
+      if (showText) opShow(showText, false);
+      else if (!keepMsg) opShow('', false);
+    }).catch(function (e) {
+      list.innerHTML = '';
+      list.appendChild(el('div', 'empty', errText(e && e.code)));
+    });
+  }
+
+  function delArticle(id, title, card, btn, after) {
+    if (actBusy) return;
+    if (btn.getAttribute('data-armed') !== '1') {
+      btn.setAttribute('data-armed', '1');
+      btn.textContent = '确认删除？';
+      setTimeout(function () {
+        if (btn.getAttribute('data-armed') === '1') {
+          btn.setAttribute('data-armed', '0');
+          btn.textContent = after ? '删除这篇文章' : '删除';
+        }
+      }, 3000);
+      return;
+    }
+    actBusy = true;
+    if (card) setCardBusy(card, true);
+    if (btn) btn.disabled = true;
+    rpc('admin_delete_article', { p_admin: adminKey, p_id: id }).then(function (res) {
+      actBusy = false;
+      if (card) setCardBusy(card, false);
+      if (btn) btn.disabled = false;
+      if (!res || res.ok !== true) {
+        var ec = res && res.error;
+        if (ec === 'unauthorized') { authFail(); return; }
+        opShow(errText(ec), true);
+        return;
+      }
+      if (after) { after(); return; }
+      loadList(true, '已删除 #' + id + (title ? '：' + title : ''));
+    }).catch(function (e) {
+      actBusy = false;
+      if (card) setCardBusy(card, false);
+      if (btn) btn.disabled = false;
+      opShow(errText(e && e.code), true);
+    });
+  }
+
+  function updateBodyCount() {
+    var n = eBody.value.length;
+    bodyCount.textContent = '已 ' + n + ' 字' + (n > BODY_MAX ? ' —— 超过 ' + BODY_MAX + ' 字上限，请删减' : '');
+    bodyCount.style.color = n > BODY_MAX ? 'var(--red)' : '';
+  }
+
+  function refreshCoverUI() {
+    var url = String(eCoverUrl.value || '').trim();
+    if (coverData) {
+      coverImg.src = coverData;
+      coverNote.textContent = coverDataDirty ? ('本次上传（压缩后 ' + Math.round(coverData.length / 1024) + ' KB）') : '数据库里已有的图片';
+      coverDel.textContent = '移除图片';
+      coverThumb.hidden = false;
+    } else if (url) {
+      coverImg.src = url;
+      coverNote.textContent = '外链图片（裂图说明地址不可用）';
+      coverDel.textContent = '清空外链';
+      coverThumb.hidden = false;
+    } else {
+      coverImg.removeAttribute('src');
+      coverNote.textContent = '';
+      coverThumb.hidden = true;
+    }
+  }
+
+  function compressCover(img, cb) {
+    var w = img.naturalWidth || img.width || 0;
+    var h = img.naturalHeight || img.height || 0;
+    if (!w || !h) { cb('decode_fail'); return; }
+    var maxSide = 1100;
+    var qy = 0.86;
+    var tries = 0;
+    (function step() {
+      var scale = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * scale));
+      var ch = Math.max(1, Math.round(h * scale));
+      var cv = doc.createElement('canvas');
+      cv.width = cw;
+      cv.height = ch;
+      var ctx = cv.getContext('2d');
+      if (!ctx) { cb('decode_fail'); return; }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      var out = '';
+      try { out = cv.toDataURL('image/jpeg', qy); } catch (e) { cb('decode_fail'); return; }
+      if (out.length <= COVER_LIMIT || tries >= 9) { cb(null, out, cw, ch); return; }
+      tries++;
+      if (qy > 0.5) qy = Math.max(0.5, qy - 0.1);
+      else maxSide = Math.max(320, Math.round(maxSide * 0.82));
+      step();
+    })();
+  }
+
+  function fillEditor(it) {
+    editErrShow('');
+
+    if (!it) {
+      curId = null;
+      editHead.textContent = '写新文章';
+      eTitle.value = '';
+      eExcerpt.value = '';
+      eBody.value = '';
+      eCaption.value = '';
+      eSource.value = '';
+      eAuthor.value = 'promise';
+      eDate.value = todayStr();
+      eStatus.value = 'published';
+      eCoverUrl.value = '';
+      coverData = '';
+      coverDataDirty = false;
+      delBtn.hidden = true;
+    } else {
+      curId = it.id;
+      editHead.textContent = '编辑 #' + it.id;
+      eTitle.value = it.title || '';
+      eExcerpt.value = it.excerpt || '';
+      eBody.value = it.body || '';
+      eCaption.value = it.caption || '';
+      eSource.value = it.source || '';
+      eAuthor.value = it.author || 'promise';
+      eDate.value = it.published_on || '';
+      eStatus.value = it.status === 'draft' ? 'draft' : 'published';
+      eCoverUrl.value = it.cover_url || '';
+      coverData = it.cover_data ? String(it.cover_data) : '';
+      coverDataDirty = false;
+      delBtn.hidden = false;
+      delBtn.setAttribute('data-armed', '0');
+      delBtn.textContent = '删除这篇文章';
+    }
+
+    updateBodyCount();
+    refreshCoverUI();
+    showEdit();
+    try { eTitle.focus(); } catch (e) {}
+  }
+
+  function openEditor(id) {
+    if (openBusy) return;
+    if (id == null) { fillEditor(null); return; }
+    openBusy = true;
+    opShow('正在读取正文…', false);
+    rpc('admin_get_article', { p_admin: adminKey, p_id: id }).then(function (res) {
+      openBusy = false;
+      opShow('', false);
+      if (!res || res.ok !== true) {
+        var ec = res && res.error;
+        if (ec === 'unauthorized') { authFail(); return; }
+        opShow(errText(ec), true);
+        return;
+      }
+      fillEditor(res.item);
+    }).catch(function (e) {
+      openBusy = false;
+      opShow(errText(e && e.code), true);
+    });
+  }
+
+  function doSave() {
+    if (saveBusy) return;
+    editErrShow('');
+
+    var title = String(eTitle.value || '').trim();
+    var excerpt = String(eExcerpt.value || '').trim();
+    var body = String(eBody.value || '');
+    var caption = String(eCaption.value || '').trim();
+    var source = String(eSource.value || '').trim();
+    var author = String(eAuthor.value || '').trim();
+    var date = String(eDate.value || '').trim();
+    var status = eStatus.value === 'draft' ? 'draft' : 'published';
+    var coverUrl = String(eCoverUrl.value || '').trim();
+
+    if (!title) { editErrShow('标题不能为空。'); try { eTitle.focus(); } catch (e) {} return; }
+    if (title.length > 150) { editErrShow('标题不能超过 150 字（现在 ' + title.length + ' 字）。'); return; }
+    if (excerpt.length > 400) { editErrShow('摘要不能超过 400 字（现在 ' + excerpt.length + ' 字）。'); return; }
+    if (body.length > BODY_MAX) { editErrShow('正文不能超过 ' + BODY_MAX + ' 字（现在 ' + body.length + ' 字）。'); return; }
+    if (caption.length > 400) { editErrShow('图注不能超过 400 字（现在 ' + caption.length + ' 字）。'); return; }
+    if (source.length > 400) { editErrShow('来源不能超过 400 字（现在 ' + source.length + ' 字）。'); return; }
+    if (coverUrl.length > 600) { editErrShow('封面图外链不能超过 600 字。'); return; }
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { editErrShow('发布日期格式不对（应为 2027-01-02 这种）。'); return; }
+    if (coverData && coverData.length > 3000000) { editErrShow('封面图太大了，换一张小一点的。'); return; }
+
+    saveBusy = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '保存中…';
+
+    var payload = {
+      p_admin: adminKey,
+      p_id: curId,
+      p_title: title,
+      p_excerpt: excerpt,
+      p_body: body,
+      p_caption: caption,
+      p_source: source,
+      p_author: author,
+      p_published_on: date,
+      p_status: status,
+      p_cover_url: coverUrl,
+      // 新建：直接写；编辑：只有改过才传（传 null 表示不改）
+      p_cover_data: curId === null ? (coverData || '') : (coverDataDirty ? coverData : null)
+    };
+
+    rpc('admin_save_article', payload).then(function (res) {
+      saveBusy = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = '保存';
+      if (!res || res.ok !== true) {
+        var ec = res && res.error;
+        if (ec === 'unauthorized') { authFail(); return; }
+        editErrShow(errText(ec));
+        return;
+      }
+      var m = '已保存 #' + res.id + '（' + (res.status === 'draft' ? '草稿，首页暂不显示' : '已发布，首页即刻可见') + '）';
+      curId = null;
+      coverData = '';
+      coverDataDirty = false;
+      showMain();
+      loadList(true, m);
+    }).catch(function (e) {
+      saveBusy = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = '保存';
+      editErrShow(errText(e && e.code));
+    });
+  }
+
+  function doLogin() {
+    if (loginBusy) return;
+    var k = String(pw.value || '').trim();
+    if (!k) { loginErrShow('请输入口令。'); pw.focus(); return; }
+    if (!SUPA_URL || !SUPA_KEY) {
+      loginErrShow('尚未填写 SUPA_URL / SUPA_KEY（见页面源码顶部）。');
+      return;
+    }
+    loginBusy = true;
+    loginBtn.disabled = true;
+    loginErrShow('');
+    rpc('admin_list_articles', { p_admin: k, p_status: null, p_limit: 1 }).then(function (res) {
+      loginBusy = false;
+      loginBtn.disabled = false;
+      if (res && res.ok === true) {
+        adminKey = k;
+        try { sessionStorage.setItem(STORE_KEY, k); } catch (e) {}
+        pw.value = '';
+        showMain();
+        renderTabs();
+        loadList(false);
+      } else if (res && res.error === 'unauthorized') {
+        loginErrShow('口令不正确。');
+        try { pw.select(); } catch (e) {}
+      } else {
+        loginErrShow('登录失败：' + errText(res && res.error));
+      }
+    }).catch(function (e) {
+      loginBusy = false;
+      loginBtn.disabled = false;
+      loginErrShow('登录失败：' + errText(e && e.code));
+    });
+  }
+
+  loginBtn.addEventListener('click', doLogin);
+  pw.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); }
+  });
+  refreshBtn.addEventListener('click', function () { loadList(false); });
+  logoutBtn.addEventListener('click', function () {
+    try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+    opShow('', false);
+    showLogin();
+    loginErrShow('');
+  });
+  newTopBtn.addEventListener('click', function () { openEditor(null); });
+
+  eBody.addEventListener('input', updateBodyCount);
+  eCoverUrl.addEventListener('input', refreshCoverUI);
+
+  // 选了本地图片 → 读取 → 压缩 → 填进 coverData
+  eCoverFile.addEventListener('change', function () {
+    var f = eCoverFile.files && eCoverFile.files[0];
+    try { eCoverFile.value = ''; } catch (e) {}
+    if (!f) return;
+    if (!/^image\//.test(f.type || '')) { opShow(errText('not_image'), true); return; }
+    if (f.size > 12 * 1024 * 1024) { opShow(errText('file_too_big'), true); return; }
+
+    opShow('正在压缩这张图片…', false);
+    var fr = new FileReader();
+    fr.onerror = function () { opShow(errText('decode_fail'), true); refreshCoverUI(); };
+    fr.onload = function () {
+      var img = new Image();
+      img.onerror = function () { opShow(errText('decode_fail'), true); refreshCoverUI(); };
+      img.onload = function () {
+        compressCover(img, function (err, out, cw, ch) {
+          if (err) { opShow(errText(err), true); refreshCoverUI(); return; }
+          coverData = out;
+          coverDataDirty = true;
+          eCoverUrl.value = '';  // 上传的图优先，清掉外链避免两边打架
+          refreshCoverUI();
+          opShow('封面已压缩为 ' + cw + '×' + ch + '，约 ' + Math.round(out.length / 1024) + ' KB。', false);
+        });
+      };
+      img.src = String(fr.result || '');
+    };
+    fr.readAsDataURL(f);
+  });
+
+  // 移除上传的图片（有外链时退回外链，否则退回没有封面）
+  coverDel.addEventListener('click', function () {
+    if (coverData) {
+      coverData = '';
+      coverDataDirty = true;
+    } else {
+      eCoverUrl.value = '';
+    }
+    refreshCoverUI();
+  });
+
+  saveBtn.addEventListener('click', doSave);
+  cancelBtn.addEventListener('click', function () {
+    opShow('', false);
+    showMain();
+  });
+  delBtn.addEventListener('click', function () {
+    if (curId == null) return;
+    delArticle(curId, eTitle.value.trim(), editView, delBtn, function () {
+      var gone = curId;
+      curId = null;
+      coverData = '';
+      coverDataDirty = false;
+      showMain();
+      loadList(true, '已删除 #' + gone);
+    });
+  });
+
+  // 初始：尝试恢复本次会话里的口令
+  try {
+    var saved = sessionStorage.getItem(STORE_KEY);
+    if (saved) {
+      adminKey = saved;
+      showMain();
+      renderTabs();
+      loadList(false);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
